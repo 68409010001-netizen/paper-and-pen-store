@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายละเอียดสินค้า | PAPER & PEN STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Kanit',sans-serif;background:#f3f8ff;color:#29466b}
+header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 3px 12px #dce8f5}
+.logo{font-size:23px;font-weight:700;color:#397fc1}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#29466b}
+.container{width:90%;max-width:1000px;margin:45px auto}
+.product{background:white;border-radius:20px;padding:25px;display:grid;grid-template-columns:1fr 1fr;gap:30px;box-shadow:0 3px 12px #dce8f5}
+.product img{width:100%;height:350px;object-fit:contain;background:#edf5ff;border-radius:15px}
+h1{color:#327dbb;margin-bottom:15px}
+.price{font-size:28px;color:#3184c8;font-weight:600;margin:15px 0}
+.description{line-height:2;margin:15px 0}
+.button{display:inline-block;background:#428dca;color:white;padding:12px 25px;border-radius:25px;text-decoration:none}
+.back{display:inline-block;margin-bottom:20px;color:#327dbb;text-decoration:none}
+@media(max-width:650px){.product{grid-template-columns:1fr}.product img{height:260px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">📘 PAPER & PEN STORE</div>
+<nav>
+<a href="index.html">หน้าหลัก</a>
+<a href="products.html">สินค้าทั้งหมด</a>
+</nav>
+</header>
+<div class="container">
+<a href="products.html" class="back">← กลับไปหน้าสินค้า</a>
+<div id="detail">
+กำลังโหลดรายละเอียดสินค้า...
+</div>
+</div>
+<script>
+const SUPABASE_URL = "ใส่_PROJECT_URL";
+const SUPABASE_ANON_KEY = "ใส่_PUBLISHABLE_KEY";
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_ANON_KEY
+);
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+async function loadDetail(){
+const params=new URLSearchParams(location.search);
+const id=params.get("id");
+const box=document.getElementById("detail");
+if(!id){
+box.textContent="ไม่พบรหัสสินค้า";
+return;
+}
+const {data,error}=await db
+.from("products")
+.select("*")
+.eq("id",id)
+.eq("is_active",true)
+.single();
+if(error||!data){
+box.textContent="ไม่พบข้อมูลสินค้า";
+return;
+}
+box.innerHTML=`
+<div class="product">
+<img src="${escapeHTML(data.image_url||'https://placehold.co/500x400?text=Product')}" alt="${escapeHTML(data.name)}">
+<div>
+<h1>${escapeHTML(data.name)}</h1>
+<p>หมวดหมู่: ${escapeHTML(data.category||"-")}</p>
+<div class="price">฿${Number(data.price).toLocaleString("th-TH")}</div>
+<p>จำนวนสินค้าคงเหลือ: ${Number(data.stock||0)} ชิ้น</p>
+<div class="description">${escapeHTML(data.description||"ไม่มีรายละเอียดสินค้า")}</div>
+<a href="products.html" class="button">เลือกชมสินค้าอื่น</a>
+</div>
+</div>
+`;
+}
+loadDetail();
+</script>
+</body>
+</html>
