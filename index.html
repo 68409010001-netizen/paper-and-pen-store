@@ -264,8 +264,8 @@ footer {
 </footer>
 
 <script>
-const SUPABASE_URL = "ใส่_PROJECT_URL";
-const SUPABASE_ANON_KEY = "ใส่_ANON_KEY";
+const SUPABASE_URL = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
+const SUPABASE_ANON_KEY = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
@@ -277,7 +277,14 @@ let allProducts = [];
 async function loadProducts() {
     const list = document.getElementById("productList");
 
-    if (SUPABASE_URL === "ใส่_PROJECT_URL") {
+ if (
+  !SUPABASE_URL ||
+  !SUPABASE_ANON_KEY ||
+  SUPABASE_URL.includes("ใส่_PROJECT_URL")
+) {
+  list.innerHTML = "<p>กรุณาตั้งค่า Supabase ก่อนแสดงสินค้า</p>";
+  return;
+}
         list.innerHTML = "<p>กรุณาตั้งค่า Supabase ก่อนแสดงสินค้า</p>";
         return;
     }
