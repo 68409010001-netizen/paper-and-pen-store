@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เข้าสู่ระบบ | PAPER & PEN STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:'Kanit',sans-serif;
+background:linear-gradient(135deg,#d9ecff,#f3f8ff);
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+color:#29466b;
+}
+.container{
+background:white;
+width:100%;
+max-width:430px;
+padding:35px;
+border-radius:22px;
+box-shadow:0 5px 20px #c9def2;
+}
+.logo{
+text-align:center;
+font-size:25px;
+font-weight:700;
+color:#397fc1;
+}
+h2{
+text-align:center;
+margin:20px 0;
+color:#327dbb;
+}
+label{
+display:block;
+margin:12px 0 5px;
+}
+input{
+width:100%;
+padding:12px;
+border:1px solid #c9def2;
+border-radius:10px;
+font:inherit;
+}
+button{
+width:100%;
+margin-top:22px;
+padding:13px;
+background:#428dca;
+color:white;
+border:none;
+border-radius:25px;
+font:inherit;
+cursor:pointer;
+}
+button:hover{background:#286da9}
+button:disabled{opacity:.6;cursor:not-allowed}
+.message{
+text-align:center;
+margin-top:15px;
+}
+a{
+color:#327dbb;
+text-decoration:none;
+}
+.home{
+text-align:center;
+margin-top:20px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">📘 PAPER & PEN STORE</div>
+<h2>เข้าสู่ระบบ</h2>
+<form id="loginForm">
+
+อีเมล
+รหัสผ่าน
+เข้าสู่ระบบ
+
+</form>
+<div class="message" id="message"></div>
+<div class="home">
+ยังไม่มีบัญชี?
+<a href="register.html">สมัครสมาชิก</a>
+<br><br>
+<a href="index.html">กลับหน้าหลัก</a>
+</div>
+</div>
+<script>
+const SUPABASE_URL = "ใส่_PROJECT_URL";
+const SUPABASE_ANON_KEY = "ใส่_PUBLISHABLE_KEY";
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_ANON_KEY
+);
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+e.preventDefault();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const message=document.getElementById("message");
+const btn=document.getElementById("loginBtn");
+btn.disabled=true;
+btn.textContent="กำลังเข้าสู่ระบบ...";
+message.textContent="";
+try{
+const {data,error}=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+if(error) throw error;
+message.textContent="เข้าสู่ระบบสำเร็จ";
+setTimeout(()=>{
+location.href="index.html";
+},1200);
+}catch(error){
+message.textContent="เข้าสู่ระบบไม่สำเร็จ: "+error.message;
+}finally{
+btn.disabled=false;
+btn.textContent="เข้าสู่ระบบ";
+}
+});
+</script>
+</body>
+</html>
