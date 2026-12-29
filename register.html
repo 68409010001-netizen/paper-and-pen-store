@@ -31,9 +31,23 @@ border-radius:22px;
 box-shadow:0 5px 20px #c9def2;
 }
 
-.logo{text-align:center;font-size:25px;font-weight:700;color:#397fc1}
-h2{text-align:center;margin:20px 0;color:#327dbb}
-label{display:block;margin:12px 0 5px}
+.logo{
+text-align:center;
+font-size:25px;
+font-weight:700;
+color:#397fc1;
+}
+
+h2{
+text-align:center;
+margin:20px 0;
+color:#327dbb;
+}
+
+label{
+display:block;
+margin:12px 0 5px;
+}
 
 input{
 width:100%;
@@ -55,10 +69,25 @@ font:inherit;
 cursor:pointer;
 }
 
-button:disabled{opacity:.6;cursor:not-allowed}
-.message{text-align:center;margin-top:15px;overflow-wrap:anywhere}
-a{color:#327dbb;text-decoration:none}
-.home{text-align:center;margin-top:20px}
+button:disabled{
+opacity:0.6;
+cursor:not-allowed;
+}
+
+.message{
+text-align:center;
+margin-top:15px;
+}
+
+a{
+color:#327dbb;
+text-decoration:none;
+}
+
+.home{
+text-align:center;
+margin-top:20px;
+}
 </style>
 </head>
 
@@ -73,16 +102,20 @@ a{color:#327dbb;text-decoration:none}
 <form id="registerForm">
 
 <label for="fullname">ชื่อ-นามสกุล</label>
-<input type="text" id="fullname" required>
+<input type="text" id="fullname"
+placeholder="กรอกชื่อ-นามสกุล" required>
 
 <label for="email">อีเมล</label>
-<input type="email" id="email" required>
+<input type="email" id="email"
+placeholder="กรอกอีเมล" required>
 
 <label for="password">รหัสผ่าน</label>
-<input type="password" id="password" minlength="8" required>
+<input type="password" id="password"
+placeholder="รหัสผ่านอย่างน้อย 8 ตัว" minlength="8" required>
 
 <label for="confirmPassword">ยืนยันรหัสผ่าน</label>
-<input type="password" id="confirmPassword" minlength="8" required>
+<input type="password" id="confirmPassword"
+placeholder="กรอกรหัสผ่านอีกครั้ง" minlength="8" required>
 
 <button type="submit" id="registerBtn">
 สมัครสมาชิก
@@ -114,26 +147,26 @@ document.getElementById("registerForm").addEventListener("submit",async function
 
 e.preventDefault();
 
-const fullname=document.getElementById("fullname").value.trim();
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const confirmPassword=document.getElementById("confirmPassword").value;
+const fullname = document.getElementById("fullname").value.trim();
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const confirmPassword = document.getElementById("confirmPassword").value;
 
-const message=document.getElementById("message");
-const btn=document.getElementById("registerBtn");
+const message = document.getElementById("message");
+const btn = document.getElementById("registerBtn");
 
-if(password!==confirmPassword){
-message.textContent="รหัสผ่านไม่ตรงกัน";
+if(password !== confirmPassword){
+message.textContent = "รหัสผ่านไม่ตรงกัน";
 return;
 }
 
-btn.disabled=true;
-btn.textContent="กำลังสมัครสมาชิก...";
-message.textContent="";
+btn.disabled = true;
+btn.textContent = "กำลังสมัครสมาชิก...";
+message.textContent = "";
 
 try{
 
-const {data,error}=await db.auth.signUp({
+const {data,error} = await db.auth.signUp({
 
 email:email,
 password:password,
@@ -148,9 +181,9 @@ full_name:fullname
 
 if(error) throw error;
 
-message.textContent=data.session
-?"สมัครสมาชิกสำเร็จ"
-:"สมัครสมาชิกสำเร็จ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี";
+message.textContent = data.session
+? "สมัครสมาชิกสำเร็จ"
+: "สมัครสมาชิกสำเร็จ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี";
 
 if(data.session){
 setTimeout(()=>location.href="index.html",1500);
@@ -158,12 +191,12 @@ setTimeout(()=>location.href="index.html",1500);
 
 }catch(error){
 
-message.textContent="สมัครสมาชิกไม่สำเร็จ: "+error.message;
+message.textContent = "สมัครสมาชิกไม่สำเร็จ: " + error.message;
 
 }finally{
 
-btn.disabled=false;
-btn.textContent="สมัครสมาชิก";
+btn.disabled = false;
+btn.textContent = "สมัครสมาชิก";
 
 }
 
