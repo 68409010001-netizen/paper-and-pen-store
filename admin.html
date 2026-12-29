@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Admin Dashboard | PAPER & PEN STORE</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -89,6 +90,7 @@ th,td{
 padding:12px;
 border-bottom:1px solid #e2edf8;
 text-align:left;
+vertical-align:top;
 }
 
 th{background:#eaf4ff}
@@ -103,6 +105,9 @@ border-radius:8px;
 
 .edit{background:#e6a23c;margin:3px}
 .delete{background:#dc5964;margin:3px}
+
+.detail-btn{background:#428dca;margin:3px}
+.save-status{background:#218838;margin:3px}
 
 .stats{
 display:grid;
@@ -130,6 +135,25 @@ overflow-wrap:anywhere;
 line-height:1.8;
 }
 
+.status-select{
+min-width:150px;
+margin:0 0 6px;
+}
+
+.detail-box{
+background:#f5f9ff;
+padding:15px;
+border-radius:12px;
+margin-bottom:12px;
+line-height:1.9;
+overflow-wrap:anywhere;
+}
+
+.order-item{
+padding:10px 0;
+border-bottom:1px solid #dce9f7;
+}
+
 @media(max-width:650px){
 .grid,.stats{grid-template-columns:1fr}
 header{align-items:flex-start}
@@ -147,7 +171,10 @@ header{align-items:flex-start}
 <h1>📘 PAPER & PEN STORE</h1>
 <p>Admin Dashboard | ระบบจัดการร้านค้า</p>
 </div>
-<button class="logout" id="logoutBtn">ออกจากระบบ</button>
+
+<button class="logout" id="logoutBtn">
+ออกจากระบบ
+</button>
 </header>
 
 <div class="card" id="loading">
@@ -156,8 +183,11 @@ header{align-items:flex-start}
 
 <div id="adminContent">
 
+<!-- ภาพรวมร้านค้า -->
+
 <div class="card">
 <h2>📊 ภาพรวมร้านค้า</h2>
+
 <div class="stats">
 
 <div class="stat">
@@ -178,7 +208,10 @@ header{align-items:flex-start}
 </div>
 </div>
 
+<!-- เพิ่มสินค้า -->
+
 <div class="card">
+
 <h2 id="formTitle">➕ เพิ่มสินค้าใหม่</h2>
 
 <form id="productForm">
@@ -192,6 +225,7 @@ header{align-items:flex-start}
 <textarea id="description" rows="3"></textarea>
 
 <div class="grid">
+
 <div>
 <label>ราคา (บาท)</label>
 <input id="price" type="number" min="0" step="0.01" required>
@@ -201,9 +235,11 @@ header{align-items:flex-start}
 <label>จำนวนสินค้า</label>
 <input id="stock" type="number" min="0" step="1" required>
 </div>
+
 </div>
 
 <label>หมวดหมู่</label>
+
 <select id="category" required>
 <option value="">เลือกหมวดหมู่</option>
 <option value="ปากกา">ปากกา</option>
@@ -223,7 +259,9 @@ header{align-items:flex-start}
 บันทึกสินค้า
 </button>
 
-<button type="button" id="cancelEdit"
+<button
+type="button"
+id="cancelEdit"
 style="display:none;background:#777;margin-top:10px">
 ยกเลิกการแก้ไข
 </button>
@@ -231,13 +269,19 @@ style="display:none;background:#777;margin-top:10px">
 </form>
 
 <div class="message" id="message"></div>
+
 </div>
 
+<!-- ตารางสินค้า -->
+
 <div class="card">
+
 <h2>📦 จัดการสินค้า</h2>
 
 <div class="table-wrap">
+
 <table>
+
 <thead>
 <tr>
 <th>รูปภาพ</th>
@@ -250,10 +294,68 @@ style="display:none;background:#777;margin-top:10px">
 </thead>
 
 <tbody id="productList">
-<tr><td colspan="6">กำลังโหลดสินค้า...</td></tr>
+<tr>
+<td colspan="6">กำลังโหลดสินค้า...</td>
+</tr>
 </tbody>
+
 </table>
+
 </div>
+</div>
+
+<!-- ตารางคำสั่งซื้อ -->
+
+<div class="card">
+
+<h2>📋 จัดการคำสั่งซื้อ</h2>
+
+<p id="orderMessage" class="message"></p>
+
+<div class="table-wrap">
+
+<table style="min-width:900px">
+
+<thead>
+<tr>
+<th>เลขที่คำสั่งซื้อ</th>
+<th>วันที่สั่งซื้อ</th>
+<th>ชื่อผู้ซื้อ</th>
+<th>เบอร์โทรศัพท์</th>
+<th>ยอดรวม</th>
+<th>สถานะ</th>
+<th>จัดการ</th>
+</tr>
+</thead>
+
+<tbody id="orderList">
+
+<tr>
+<td colspan="7">กำลังโหลดคำสั่งซื้อ...</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+</div>
+
+<!-- รายละเอียดคำสั่งซื้อ -->
+
+<div class="card" id="orderDetailCard" style="display:none">
+
+<h2>📄 รายละเอียดคำสั่งซื้อ</h2>
+
+<div id="orderDetail"></div>
+
+<button
+type="button"
+onclick="closeOrderDetail()"
+style="background:#777;margin-top:10px">
+ปิดรายละเอียด
+</button>
+
 </div>
 
 </div>
@@ -261,28 +363,58 @@ style="display:none;background:#777;margin-top:10px">
 
 <script>
 
+/* เชื่อมต่อ Supabase */
+
 const SUPABASE_URL =
 "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
+
+/*
+ใส่ Publishable Key ของโปรเจกต์ตัวเอง
+ห้ามใช้ Secret Key ในหน้าเว็บไซต์
+*/
 
 const SUPABASE_KEY =
 "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 
-const db=window.supabase.createClient(
+const db = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
 
-let products=[];
+let products = [];
+let orders = [];
 
-const form=document.getElementById("productForm");
-const message=document.getElementById("message");
+const form = document.getElementById("productForm");
+const message = document.getElementById("message");
+
+/* ฟังก์ชันแสดงข้อความ */
 
 function showMessage(text,color="#327dbb"){
 message.textContent=text;
 message.style.color=color;
 }
 
-/* ตรวจสอบสิทธิ์ Admin */
+function showOrderMessage(text,color="#327dbb"){
+const element=document.getElementById("orderMessage");
+element.textContent=text;
+element.style.color=color;
+}
+
+/* ป้องกัน HTML แปลกปลอม */
+
+function escapeHTML(value){
+
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[char]));
+
+}
+
+/* ตรวจสอบ Admin */
 
 async function checkAdmin(){
 
@@ -292,9 +424,7 @@ try{
 
 const {data,error}=await db.auth.getUser();
 
-if(error){
-throw new Error(error.message);
-}
+if(error)throw error;
 
 const user=data.user;
 
@@ -303,32 +433,21 @@ loading.textContent="ไม่พบการเข้าสู่ระบบ �
 return false;
 }
 
-/* ค้นหาโปรไฟล์ด้วยอีเมล */
-
 const {data:profile,error:profileError}=await db
 .from("profiles")
-.select("email,role")
-.eq("email",user.email)
+.select("role")
+.eq("id",user.id)
 .maybeSingle();
 
-if(profileError){
-throw new Error(
-"อ่านข้อมูล profiles ไม่สำเร็จ: "+profileError.message
-);
-}
+if(profileError)throw profileError;
 
 if(!profile){
-loading.textContent=
-"ไม่พบโปรไฟล์ของอีเมล "+user.email+
-" กรุณาตรวจสอบข้อมูลในตาราง profiles และสิทธิ์ RLS";
-
+loading.textContent="ไม่พบข้อมูลโปรไฟล์ผู้ใช้งาน";
 return false;
 }
 
 if(profile.role!=="admin"){
-loading.textContent=
-"บัญชีนี้ไม่มีสิทธิ์ Admin (Role: "+profile.role+")";
-
+loading.textContent="บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ";
 return false;
 }
 
@@ -340,7 +459,7 @@ return true;
 
 }catch(error){
 
-console.error(error);
+console.error("Admin Error:",error);
 
 loading.textContent="เกิดข้อผิดพลาด: "+error.message;
 
@@ -406,18 +525,6 @@ return `
 
 }
 
-function escapeHTML(value){
-
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[char]));
-
-}
-
 /* สถิติสินค้า */
 
 function updateStats(){
@@ -440,7 +547,7 @@ value.toLocaleString("th-TH");
 
 }
 
-/* อัปโหลดรูป */
+/* อัปโหลดรูปภาพ */
 
 async function uploadImage(file){
 
@@ -482,7 +589,9 @@ form.addEventListener("submit",async function(e){
 e.preventDefault();
 
 const saveBtn=document.getElementById("saveBtn");
+
 saveBtn.disabled=true;
+saveBtn.textContent="กำลังบันทึก...";
 
 try{
 
@@ -545,11 +654,13 @@ showMessage("เพิ่มสินค้าสำเร็จ","#218838");
 }
 
 resetForm();
+
 await loadProducts();
 
 }catch(error){
 
 console.error(error);
+
 showMessage("เกิดข้อผิดพลาด: "+error.message,"red");
 
 }finally{
@@ -649,7 +760,373 @@ await loadProducts();
 
 });
 
-/* ยกเลิกการแก้ไข */
+/* ==========================
+ระบบจัดการคำสั่งซื้อ
+========================== */
+
+/* โหลดคำสั่งซื้อ */
+
+async function loadOrders(){
+
+const tbody=document.getElementById("orderList");
+
+tbody.innerHTML=
+'<tr><td colspan="7">กำลังโหลดคำสั่งซื้อ...</td></tr>';
+
+try{
+
+const {data,error}=await db
+.from("orders")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+orders=data||[];
+
+renderOrders();
+
+}catch(error){
+
+console.error("Load Orders Error:",error);
+
+tbody.innerHTML=`
+<tr>
+<td colspan="7">
+โหลดคำสั่งซื้อไม่สำเร็จ: ${escapeHTML(error.message)}
+</td>
+</tr>
+`;
+
+}
+
+}
+
+/* แปลงสถานะเป็นภาษาไทย */
+
+function statusText(status){
+
+const statuses={
+
+pending:"รอตรวจสอบ",
+
+paid:"ชำระเงินแล้ว",
+
+processing:"กำลังเตรียมสินค้า",
+
+shipping:"กำลังจัดส่ง",
+
+delivered:"จัดส่งแล้ว",
+
+cancelled:"ยกเลิก"
+
+};
+
+return statuses[status]||status;
+
+}
+
+/* แสดงคำสั่งซื้อ */
+
+function renderOrders(){
+
+const tbody=document.getElementById("orderList");
+
+if(orders.length===0){
+
+tbody.innerHTML=`
+<tr>
+<td colspan="7">ยังไม่มีคำสั่งซื้อ</td>
+</tr>
+`;
+
+return;
+
+}
+
+tbody.innerHTML=orders.map(order=>{
+
+const date=new Date(order.created_at).toLocaleString("th-TH");
+
+return `
+
+<tr>
+
+<td>#${escapeHTML(order.id)}</td>
+
+<td>${escapeHTML(date)}</td>
+
+<td>${escapeHTML(order.customer_name)}</td>
+
+<td>${escapeHTML(order.phone)}</td>
+
+<td>${Number(order.total_price).toLocaleString("th-TH")} บาท</td>
+
+<td>
+${escapeHTML(statusText(order.status))}
+</td>
+
+<td>
+
+<button
+class="detail-btn"
+data-order-detail="${escapeHTML(order.id)}">
+ดูรายละเอียด
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+}).join("");
+
+}
+
+/* ดูรายละเอียดคำสั่งซื้อ */
+
+async function viewOrderDetail(id){
+
+const card=document.getElementById("orderDetailCard");
+
+const detail=document.getElementById("orderDetail");
+
+card.style.display="block";
+
+detail.innerHTML="กำลังโหลดรายละเอียด...";
+
+card.scrollIntoView({behavior:"smooth"});
+
+try{
+
+const order=orders.find(item=>String(item.id)===String(id));
+
+if(!order){
+throw new Error("ไม่พบคำสั่งซื้อ");
+}
+
+const {data:items,error}=await db
+.from("order_items")
+.select("*")
+.eq("order_id",id);
+
+if(error)throw error;
+
+let itemHTML="";
+
+if(items && items.length){
+
+itemHTML=items.map(item=>`
+
+<div class="order-item">
+
+<strong>${escapeHTML(item.product_name)}</strong>
+
+<br>
+
+ราคา: ${Number(item.price).toLocaleString("th-TH")} บาท
+
+<br>
+
+จำนวน: ${Number(item.quantity)}
+
+<br>
+
+รวม: ${Number(item.subtotal).toLocaleString("th-TH")} บาท
+
+</div>
+
+`).join("");
+
+}else{
+
+itemHTML="<p>ไม่พบรายการสินค้า</p>";
+
+}
+
+detail.innerHTML=`
+
+<div class="detail-box">
+
+<strong>เลขที่คำสั่งซื้อ:</strong>
+#${escapeHTML(order.id)}
+
+<br>
+
+<strong>วันที่สั่งซื้อ:</strong>
+${escapeHTML(new Date(order.created_at).toLocaleString("th-TH"))}
+
+<br>
+
+<strong>ชื่อผู้ซื้อ:</strong>
+${escapeHTML(order.customer_name)}
+
+<br>
+
+<strong>เบอร์โทรศัพท์:</strong>
+${escapeHTML(order.phone)}
+
+<br>
+
+<strong>ที่อยู่จัดส่ง:</strong>
+${escapeHTML(order.address)}
+
+<br>
+
+<strong>หมายเหตุ:</strong>
+${escapeHTML(order.note||"-")}
+
+</div>
+
+<div class="detail-box">
+
+<h3>📦 รายการสินค้า</h3>
+
+${itemHTML}
+
+<hr style="margin:15px 0;border:0;border-top:1px solid #dce9f7">
+
+<strong>
+ยอดรวมทั้งหมด:
+${Number(order.total_price).toLocaleString("th-TH")} บาท
+</strong>
+
+</div>
+
+<div class="detail-box">
+
+<strong>สถานะปัจจุบัน:</strong>
+${escapeHTML(statusText(order.status))}
+
+<label style="display:block;margin-top:15px">
+เปลี่ยนสถานะคำสั่งซื้อ
+</label>
+
+<select id="newOrderStatus" class="status-select">
+
+<option value="pending">รอตรวจสอบ</option>
+
+<option value="paid">ชำระเงินแล้ว</option>
+
+<option value="processing">กำลังเตรียมสินค้า</option>
+
+<option value="shipping">กำลังจัดส่ง</option>
+
+<option value="delivered">จัดส่งแล้ว</option>
+
+<option value="cancelled">ยกเลิก</option>
+
+</select>
+
+<button
+class="save-status"
+id="saveOrderStatus"
+type="button">
+บันทึกสถานะ
+</button>
+
+<p id="statusMessage" class="message"></p>
+
+</div>
+
+`;
+
+document.getElementById("newOrderStatus").value=order.status;
+
+document.getElementById("saveOrderStatus")
+.addEventListener("click",()=>updateOrderStatus(id));
+
+}catch(error){
+
+console.error(error);
+
+detail.innerHTML=`
+<p style="color:red">
+เกิดข้อผิดพลาด: ${escapeHTML(error.message)}
+</p>
+`;
+
+}
+
+}
+
+/* เปลี่ยนสถานะคำสั่งซื้อ */
+
+async function updateOrderStatus(id){
+
+const select=document.getElementById("newOrderStatus");
+
+const button=document.getElementById("saveOrderStatus");
+
+const statusMessage=document.getElementById("statusMessage");
+
+const newStatus=select.value;
+
+if(!confirm("ยืนยันการเปลี่ยนสถานะคำสั่งซื้อนี้หรือไม่?")){
+return;
+}
+
+button.disabled=true;
+
+statusMessage.textContent="กำลังบันทึก...";
+
+try{
+
+const {error}=await db
+.from("orders")
+.update({status:newStatus})
+.eq("id",id);
+
+if(error)throw error;
+
+statusMessage.style.color="#218838";
+
+statusMessage.textContent="บันทึกสถานะสำเร็จ";
+
+showOrderMessage("เปลี่ยนสถานะคำสั่งซื้อสำเร็จ","#218838");
+
+await loadOrders();
+
+}catch(error){
+
+console.error(error);
+
+statusMessage.style.color="red";
+
+statusMessage.textContent=
+"บันทึกไม่สำเร็จ: "+error.message;
+
+}finally{
+
+button.disabled=false;
+
+}
+
+}
+
+/* ปุ่มดูรายละเอียดคำสั่งซื้อ */
+
+document.getElementById("orderList")
+.addEventListener("click",function(e){
+
+const button=e.target.closest("[data-order-detail]");
+
+if(!button)return;
+
+viewOrderDetail(button.dataset.orderDetail);
+
+});
+
+/* ปิดรายละเอียด */
+
+function closeOrderDetail(){
+
+document.getElementById("orderDetailCard").style.display="none";
+
+}
+
+/* ยกเลิกการแก้ไขสินค้า */
 
 document.getElementById("cancelEdit")
 .addEventListener("click",resetForm);
@@ -659,20 +1136,26 @@ document.getElementById("cancelEdit")
 document.getElementById("logoutBtn")
 .addEventListener("click",async function(){
 
+if(!confirm("ต้องการออกจากระบบหรือไม่?"))return;
+
 await db.auth.signOut();
 
 location.href="login.html";
 
 });
 
-/* เริ่มต้น */
+/* เริ่มต้นระบบ */
 
 (async function(){
 
 const allowed=await checkAdmin();
 
 if(allowed){
+
 await loadProducts();
+
+await loadOrders();
+
 }
 
 })();
