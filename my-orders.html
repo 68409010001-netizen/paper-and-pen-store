@@ -3,120 +3,399 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ประวัติคำสั่งซื้อ | PAPER & PEN STORE</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Kanit',sans-serif;background:#f3f8ff;color:#29466b}
-header{background:white;padding:18px 6%;box-shadow:0 3px 12px #dce8f5}
-.logo{font-size:22px;font-weight:700;color:#397fc1}
-.container{width:90%;max-width:900px;margin:30px auto}
-h1{color:#327dbb;margin-bottom:20px}
-.order{background:white;padding:20px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 12px #dce8f5}
-.order h3{color:#327dbb;margin-bottom:10px}
-.order p{margin:7px 0}
-.status{display:inline-block;padding:5px 12px;border-radius:20px;background:#e3f1ff;color:#327dbb}
-.message{background:white;padding:25px;border-radius:15px;text-align:center}
-.back{display:inline-block;margin-top:20px;color:#327dbb;text-decoration:none}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Kanit', sans-serif;
+    background: #f3f8ff;
+    color: #29466b;
+}
+
+header {
+    background: white;
+    padding: 18px 6%;
+    box-shadow: 0 3px 12px #dce8f5;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+    color: #397fc1;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+h1 {
+    color: #327dbb;
+    margin-bottom: 20px;
+}
+
+.order {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px #dce8f5;
+}
+
+.order h3 {
+    color: #327dbb;
+    margin-bottom: 10px;
+}
+
+.order p {
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #e3f1ff;
+    color: #327dbb;
+}
+
+.message {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 12px #dce8f5;
+}
+
+.error {
+    color: #c0392b;
+}
+
+.back {
+    display: inline-block;
+    margin-top: 20px;
+    color: #327dbb;
+    text-decoration: none;
+}
+
+button {
+    border: 0;
+    background: #428dca;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
 </style>
 </head>
 
 <body>
+
 <header>
-<div class="logo">📘 PAPER & PEN STORE</div>
+    <div class="logo">📘 PAPER & PEN STORE</div>
 </header>
 
 <div class="container">
-<h1>📦 ประวัติคำสั่งซื้อของฉัน</h1>
-<div id="orders" class="message">กำลังโหลดข้อมูล...</div>
-<a class="back" href="index.html">← กลับหน้าหลัก</a>
+
+    <h1>📦 ประวัติคำสั่งซื้อของฉัน</h1>
+
+    <div id="orders" class="message">
+        กำลังตรวจสอบบัญชีผู้ใช้...
+    </div>
+
+    <a class="back" href="index.html">
+        ← กลับหน้าหลัก
+    </a>
+
 </div>
 
 <script>
-const SUPABASE_URL="https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-const SUPABASE_KEY="sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 
-const supabase=window.supabase.createClient(
-SUPABASE_URL,SUPABASE_KEY
-);
+// ===================================
+// 1. เชื่อมต่อ Supabase
+// ===================================
 
-async function loadOrders(){
+const SUPABASE_URL =
+"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
 
-const container=document.getElementById("orders");
+// ใช้ Publishable Key ของโปรเจกต์
+const SUPABASE_KEY =
+"ใส่_PUBLISHABLE_KEY_ของคุณ";
 
-try{
+const container =
+document.getElementById("orders");
 
-const {data:{session},error:authError}=
-await supabase.auth.getSession();
+let supabaseClient = null;
 
-if(authError) throw authError;
+try {
 
-if(!session){
-container.textContent="กรุณาเข้าสู่ระบบก่อนดูประวัติคำสั่งซื้อ";
-return;
-}
+    if (!window.supabase) {
+        throw new Error("โหลด Supabase ไม่สำเร็จ");
+    }
 
-const {data:orders,error}=await supabase
-.from("orders")
-.select("id,created_at,total_price,status,order_items(product_name,price,quantity,subtotal)")
-.eq("user_id",session.user.id)
-.order("created_at",{ascending:false});
+    supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
 
-if(error) throw error;
+} catch (error) {
 
-if(!orders.length){
-container.textContent="ยังไม่มีประวัติคำสั่งซื้อ";
-return;
-}
+    container.textContent =
+        "เชื่อมต่อ Supabase ไม่สำเร็จ: " + error.message;
 
-container.className="";
-
-container.innerHTML=orders.map(order=>{
-
-const date=new Date(order.created_at)
-.toLocaleString("th-TH");
-
-const items=(order.order_items||[]).map(item=>`
-<p>${escapeHTML(item.product_name)} × ${item.quantity}
-— ฿${Number(item.subtotal).toLocaleString("th-TH")}</p>
-`).join("");
-
-return `
-<div class="order">
-<h3>คำสั่งซื้อ #${order.id}</h3>
-<p>วันที่: ${date}</p>
-${items}
-<p><strong>ยอดรวม: ฿${Number(order.total_price).toLocaleString("th-TH")}</strong></p>
-<p>สถานะ: <span class="status">${escapeHTML(order.status)}</span></p>
-</div>
-`;
-
-}).join("");
-
-}catch(error){
-
-console.error(error);
-
-container.textContent=
-"โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ";
+    container.className = "message error";
 
 }
 
+// ===================================
+// 2. ตั้งเวลารอ
+// ===================================
+
+function withTimeout(promise, milliseconds = 12000) {
+
+    return Promise.race([
+
+        promise,
+
+        new Promise((_, reject) => {
+
+            setTimeout(() => {
+
+                reject(new Error(
+                    "หมดเวลารอการเชื่อมต่อ กรุณารีเฟรชหน้าเว็บ"
+                ));
+
+            }, milliseconds);
+
+        })
+
+    ]);
+
 }
 
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-})[c]);
+// ===================================
+// 3. แสดงประวัติคำสั่งซื้อ
+// ===================================
+
+async function loadOrders() {
+
+    container.className = "message";
+
+    container.textContent =
+        "กำลังตรวจสอบบัญชีผู้ใช้...";
+
+    try {
+
+        if (!supabaseClient) {
+            throw new Error("ไม่พบการเชื่อมต่อ Supabase");
+        }
+
+        // ตรวจสอบบัญชีผู้ใช้
+
+        const result = await withTimeout(
+            supabaseClient.auth.getSession()
+        );
+
+        if (result.error) {
+            throw result.error;
+        }
+
+        const session = result.data.session;
+
+        if (!session) {
+
+            container.innerHTML = `
+                <p>กรุณาเข้าสู่ระบบก่อนดูประวัติคำสั่งซื้อ</p>
+
+                <a class="back" href="login.html">
+                    ไปหน้าเข้าสู่ระบบ
+                </a>
+            `;
+
+            return;
+        }
+
+        // แสดงข้อความกำลังโหลด
+
+        container.textContent =
+            "กำลังโหลดประวัติคำสั่งซื้อ...";
+
+        // ดึงข้อมูลคำสั่งซื้อ
+
+        const response = await withTimeout(
+
+            supabaseClient
+            .from("orders")
+            .select(`
+                id,
+                created_at,
+                total_price,
+                status,
+                order_items (
+                    product_name,
+                    price,
+                    quantity,
+                    subtotal
+                )
+            `)
+            .eq("user_id", session.user.id)
+            .order("created_at", {
+                ascending: false
+            })
+
+        );
+
+        if (response.error) {
+            throw response.error;
+        }
+
+        const orders = response.data || [];
+
+        // กรณียังไม่มีคำสั่งซื้อ
+
+        if (orders.length === 0) {
+
+            container.className = "message";
+
+            container.innerHTML = `
+                <h3>📦 ยังไม่มีประวัติคำสั่งซื้อ</h3>
+                <p>เมื่อคุณสั่งซื้อสินค้า รายการจะปรากฏที่นี่</p>
+
+                <a class="back" href="products.html">
+                    ไปเลือกซื้อสินค้า
+                </a>
+            `;
+
+            return;
+        }
+
+        // แสดงรายการคำสั่งซื้อ
+
+        container.className = "";
+
+        container.innerHTML = orders.map(order => {
+
+            const date = new Date(
+                order.created_at
+            ).toLocaleString("th-TH");
+
+            const items = (order.order_items || [])
+                .map(item => `
+
+                    <p>
+                        ${escapeHTML(item.product_name)}
+                        × ${Number(item.quantity)}
+                        — ฿${Number(item.subtotal).toLocaleString("th-TH")}
+                    </p>
+
+                `).join("");
+
+            return `
+
+                <div class="order">
+
+                    <h3>
+                        คำสั่งซื้อ #${order.id}
+                    </h3>
+
+                    <p>
+                        วันที่สั่งซื้อ: ${date}
+                    </p>
+
+                    <hr style="margin:12px 0;border:0;border-top:1px solid #e5edf5">
+
+                    <h4>รายการสินค้า</h4>
+
+                    ${items || "<p>ไม่มีรายการสินค้า</p>"}
+
+                    <p>
+                        <strong>
+                            ยอดรวม:
+                            ฿${Number(order.total_price).toLocaleString("th-TH")}
+                        </strong>
+                    </p>
+
+                    <p>
+                        สถานะ:
+                        <span class="status">
+                            ${escapeHTML(order.status)}
+                        </span>
+                    </p>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error(
+            "Load orders error:",
+            error
+        );
+
+        container.className = "message error";
+
+        container.innerHTML = `
+
+            <h3>ไม่สามารถโหลดข้อมูลได้</h3>
+
+            <p>${escapeHTML(
+                error.message || "เกิดข้อผิดพลาดในการเชื่อมต่อ"
+            )}</p>
+
+            <button onclick="loadOrders()">
+                ลองโหลดอีกครั้ง
+            </button>
+
+        `;
+
+    }
+
 }
+
+// ===================================
+// 4. ป้องกัน HTML แปลกปลอม
+// ===================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, c => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[c]);
+
+}
+
+// ===================================
+// 5. เริ่มต้นระบบ
+// ===================================
 
 loadOrders();
+
 </script>
+
 </body>
 </html>
