@@ -18,10 +18,7 @@ color:#29466b;
 padding:20px;
 }
 
-.container{
-max-width:1100px;
-margin:auto;
-}
+.container{max-width:1100px;margin:auto}
 
 header{
 background:white;
@@ -46,6 +43,8 @@ cursor:pointer;
 background:#428dca;
 color:white;
 }
+
+button:disabled{opacity:.5;cursor:not-allowed}
 
 .logout{background:#dc5964}
 
@@ -129,6 +128,8 @@ font-size:25px;
 color:#327dbb;
 }
 
+#adminContent{display:none}
+
 @media(max-width:650px){
 .grid,.stats{grid-template-columns:1fr}
 header{align-items:flex-start}
@@ -149,17 +150,26 @@ header{align-items:flex-start}
 <button class="logout" id="logoutBtn">ออกจากระบบ</button>
 </header>
 
+<div id="loading" class="card">
+กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...
+</div>
+
+<div id="adminContent">
+
 <div class="card">
 <h2>📊 ภาพรวมร้านค้า</h2>
+
 <div class="stats">
 <div class="stat">
 <strong id="totalProducts">0</strong>
 สินค้า
 </div>
+
 <div class="stat">
 <strong id="totalStock">0</strong>
 สินค้าคงเหลือ
 </div>
+
 <div class="stat">
 <strong id="totalValue">0</strong>
 มูลค่าสินค้าคงเหลือ (บาท)
@@ -214,7 +224,8 @@ header{align-items:flex-start}
 บันทึกสินค้า
 </button>
 
-<button type="button" id="cancelEdit" style="display:none;background:#777;margin-top:10px">
+<button type="button" id="cancelEdit"
+style="display:none;background:#777;margin-top:10px">
 ยกเลิกการแก้ไข
 </button>
 
@@ -238,14 +249,15 @@ header{align-items:flex-start}
 <th>จัดการ</th>
 </tr>
 </thead>
+
 <tbody id="productList">
 <tr><td colspan="6">กำลังโหลดสินค้า...</td></tr>
 </tbody>
 </table>
 </div>
-
 </div>
 
+</div>
 </div>
 
 <script>
@@ -262,7 +274,6 @@ SUPABASE_KEY
 );
 
 let products = [];
-let currentUser = null;
 
 const form = document.getElementById("productForm");
 const message = document.getElementById("message");
@@ -272,36 +283,81 @@ message.textContent=text;
 message.style.color=color;
 }
 
+/* ตรวจสอบสิทธิ์ Admin */
+
 async function checkAdmin(){
 
-const {data:{user},error} = await db.auth.getUser();
+const loading=document.getElementById("loading");
 
-if(error || !user){
-alert("กรุณาเข้าสู่ระบบก่อน");
-location.href="login.html";
-return false;
+try{
+
+const {data,error} = await db.auth.getUser();
+
+if(error){
+throw new Error("ตรวจสอบการเข้าสู่ระบบไม่สำเร็จ: "+error.message);
 }
 
-currentUser=user;
+const user=data.user;
+
+if(!user){
+loading.textContent="ไม่พบการเข้าสู่ระบบ กรุณาเข้าสู่ระบบก่อน";
+setTimeout(()=>location.href="login.html",2000);
+return false;
+}
 
 const {data:profile,error:profileError} = await db
 .from("profiles")
-.select("role")
+.select("id,email,role")
 .eq("id",user.id)
-.single();
+.maybeSingle();
 
-if(profileError || profile?.role !== "admin"){
-alert("บัญชีนี้ไม่มีสิทธิ์ Admin");
-location.href="index.html";
+if(profileError){
+
+loading.textContent=
+"ตรวจสอบข้อมูล Admin ไม่สำเร็จ: "+profileError.message;
+
 return false;
 }
 
-return true;
+if(!profile){
+
+loading.textContent=
+"ไม่พบข้อมูลโปรไฟล์ของบัญชีนี้ กรุณาตรวจสอบ profiles.id ให้ตรงกับ User ID ในระบบ Auth";
+
+return false;
 }
+
+if(profile.role!=="admin"){
+
+loading.textContent=
+"บัญชีนี้ไม่มีสิทธิ์ Admin (Role: "+profile.role+")";
+
+return false;
+}
+
+loading.style.display="none";
+
+document.getElementById("adminContent").style.display="block";
+
+return true;
+
+}catch(error){
+
+console.error(error);
+
+loading.textContent="เกิดข้อผิดพลาด: "+error.message;
+
+return false;
+
+}
+
+}
+
+/* โหลดสินค้า */
 
 async function loadProducts(){
 
-const {data,error} = await db
+const {data,error}=await db
 .from("products")
 .select("*")
 .order("created_at",{ascending:false});
@@ -317,6 +373,8 @@ renderProducts();
 updateStats();
 
 }
+
+/* แสดงสินค้า */
 
 function renderProducts(){
 
@@ -341,8 +399,8 @@ return `
 <td>${Number(p.stock)}</td>
 <td>${escapeHTML(p.category||"-")}</td>
 <td>
-<button class="edit" data-action="edit" data-id="${p.id}">แก้ไข</button>
-<button class="delete" data-action="delete" data-id="${p.id}">ลบ</button>
+<button class="edit" data-action="edit" data-id="${escapeHTML(p.id)}">แก้ไข</button>
+<button class="delete" data-action="delete" data-id="${escapeHTML(p.id)}">ลบ</button>
 </td>
 </tr>
 `;
@@ -352,7 +410,9 @@ return `
 }
 
 function escapeHTML(value){
+
 return String(value??"").replace(/[&<>"']/g,function(char){
+
 return {
 "&":"&amp;",
 "<":"&lt;",
@@ -360,18 +420,24 @@ return {
 '"':"&quot;",
 "'":"&#39;"
 }[char];
+
 });
+
 }
+
+/* คำนวณข้อมูลร้านค้า */
 
 function updateStats(){
 
 const total=products.length;
 
-const stock=products.reduce((sum,p)=>sum+Number(p.stock||0),0);
+const stock=products.reduce(
+(sum,p)=>sum+Number(p.stock||0),0
+);
 
-const value=products.reduce((sum,p)=>{
-return sum+(Number(p.price||0)*Number(p.stock||0));
-},0);
+const value=products.reduce(
+(sum,p)=>sum+(Number(p.price||0)*Number(p.stock||0)),0
+);
 
 document.getElementById("totalProducts").textContent=total;
 
@@ -381,6 +447,8 @@ document.getElementById("totalValue").textContent=
 value.toLocaleString("th-TH");
 
 }
+
+/* อัปโหลดรูปภาพ */
 
 async function uploadImage(file){
 
@@ -397,8 +465,7 @@ throw new Error("รูปภาพต้องมีขนาดไม่เก
 const extension=file.name.split(".").pop().toLowerCase();
 
 const safeExtension=/^[a-z0-9]+$/.test(extension)
-? extension
-: "jpg";
+?extension:"jpg";
 
 const path=`products/${crypto.randomUUID()}.${safeExtension}`;
 
@@ -416,11 +483,14 @@ return data.publicUrl;
 
 }
 
+/* เพิ่มและแก้ไขสินค้า */
+
 form.addEventListener("submit",async function(e){
 
 e.preventDefault();
 
 const saveBtn=document.getElementById("saveBtn");
+
 saveBtn.disabled=true;
 
 try{
@@ -485,21 +555,26 @@ showMessage("เพิ่มสินค้าสำเร็จ","#218838");
 }
 
 resetForm();
+
 await loadProducts();
 
 }catch(error){
 
 console.error(error);
+
 showMessage("เกิดข้อผิดพลาด: "+error.message,"red");
 
 }finally{
 
 saveBtn.disabled=false;
+
 saveBtn.textContent="บันทึกสินค้า";
 
 }
 
 });
+
+/* แก้ไขสินค้า */
 
 function editProduct(id){
 
@@ -508,10 +583,15 @@ const p=products.find(item=>String(item.id)===String(id));
 if(!p)return;
 
 document.getElementById("productId").value=p.id;
+
 document.getElementById("name").value=p.name;
+
 document.getElementById("description").value=p.description||"";
+
 document.getElementById("price").value=p.price;
+
 document.getElementById("stock").value=p.stock;
+
 document.getElementById("category").value=p.category||"";
 
 document.getElementById("formTitle").textContent="✏️ แก้ไขสินค้า";
@@ -521,11 +601,15 @@ document.getElementById("saveBtn").textContent="บันทึกการแ�
 document.getElementById("cancelEdit").style.display="block";
 
 document.getElementById("imageStatus").textContent=
-p.image_url?"มีรูปภาพเดิมแล้ว หากไม่เลือกไฟล์ใหม่จะใช้รูปเดิม":"";
+p.image_url
+?"มีรูปภาพเดิมแล้ว หากไม่เลือกไฟล์ใหม่จะใช้รูปเดิม"
+:"";
 
 window.scrollTo({top:0,behavior:"smooth"});
 
 }
+
+/* ล้างฟอร์ม */
 
 function resetForm(){
 
@@ -543,13 +627,17 @@ document.getElementById("imageStatus").textContent="";
 
 }
 
-document.getElementById("productList").addEventListener("click",async function(e){
+/* ปุ่มแก้ไขและลบ */
+
+document.getElementById("productList")
+.addEventListener("click",async function(e){
 
 const button=e.target.closest("button[data-action]");
 
 if(!button)return;
 
 const id=button.dataset.id;
+
 const action=button.dataset.action;
 
 if(action==="edit"){
@@ -563,14 +651,21 @@ const confirmed=confirm("ต้องการลบสินค้านี้�
 
 if(!confirmed)return;
 
+button.disabled=true;
+
 const {error}=await db
 .from("products")
 .delete()
 .eq("id",id);
 
 if(error){
+
 showMessage("ลบสินค้าไม่สำเร็จ: "+error.message,"red");
+
+button.disabled=false;
+
 return;
+
 }
 
 showMessage("ลบสินค้าสำเร็จ","#218838");
@@ -581,15 +676,23 @@ await loadProducts();
 
 });
 
-document.getElementById("cancelEdit").addEventListener("click",resetForm);
+/* ยกเลิกการแก้ไข */
 
-document.getElementById("logoutBtn").addEventListener("click",async function(){
+document.getElementById("cancelEdit")
+.addEventListener("click",resetForm);
+
+/* ออกจากระบบ */
+
+document.getElementById("logoutBtn")
+.addEventListener("click",async function(){
 
 await db.auth.signOut();
 
 location.href="login.html";
 
 });
+
+/* เริ่มต้นระบบ */
 
 (async function(){
 
