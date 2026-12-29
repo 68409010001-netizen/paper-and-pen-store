@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | PAPER & PEN STORE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:'Kanit',sans-serif;
+background:#eef6ff;
+color:#29466b;
+padding:20px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+header{
+background:white;
+padding:22px;
+border-radius:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+box-shadow:0 4px 15px #d6e5f5;
+}
+
+h1{color:#397fc1;font-size:23px}
+
+button{
+border:none;
+border-radius:10px;
+padding:10px 17px;
+font:inherit;
+cursor:pointer;
+background:#428dca;
+color:white;
+}
+
+.logout{background:#dc5964}
+
+.card{
+background:white;
+padding:22px;
+margin-top:22px;
+border-radius:18px;
+box-shadow:0 4px 15px #d6e5f5;
+}
+
+h2{
+font-size:19px;
+margin-bottom:18px;
+color:#327dbb;
+}
+
+input,textarea,select{
+width:100%;
+padding:12px;
+border:1px solid #c9def2;
+border-radius:10px;
+font:inherit;
+margin:6px 0 14px;
+}
+
+label{font-size:14px}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+}
+
+.submit{width:100%;margin-top:10px}
+
+.message{margin-top:15px;overflow-wrap:anywhere}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:650px;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #e2edf8;
+text-align:left;
+}
+
+th{background:#eaf4ff}
+
+.table-wrap{overflow-x:auto}
+
+.product-img{
+width:65px;
+height:65px;
+object-fit:cover;
+border-radius:8px;
+}
+
+.edit{background:#e6a23c;margin:3px}
+.delete{background:#dc5964;margin:3px}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+.stat{
+background:#eaf4ff;
+padding:18px;
+border-radius:12px;
+text-align:center;
+}
+
+.stat strong{
+display:block;
+font-size:25px;
+color:#327dbb;
+}
+
+@media(max-width:650px){
+.grid,.stats{grid-template-columns:1fr}
+header{align-items:flex-start}
+.card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<div>
+<h1>📘 PAPER & PEN STORE</h1>
+<p>Admin Dashboard | ระบบจัดการร้านค้า</p>
+</div>
+<button class="logout" id="logoutBtn">ออกจากระบบ</button>
+</header>
+
+<div class="card">
+<h2>📊 ภาพรวมร้านค้า</h2>
+<div class="stats">
+<div class="stat">
+<strong id="totalProducts">0</strong>
+สินค้า
+</div>
+<div class="stat">
+<strong id="totalStock">0</strong>
+สินค้าคงเหลือ
+</div>
+<div class="stat">
+<strong id="totalValue">0</strong>
+มูลค่าสินค้าคงเหลือ (บาท)
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 id="formTitle">➕ เพิ่มสินค้าใหม่</h2>
+
+<form id="productForm">
+
+<input type="hidden" id="productId">
+
+<label>ชื่อสินค้า</label>
+<input id="name" type="text" required placeholder="ชื่อสินค้า">
+
+<label>รายละเอียดสินค้า</label>
+<textarea id="description" rows="3" placeholder="รายละเอียดสินค้า"></textarea>
+
+<div class="grid">
+
+<div>
+<label>ราคา (บาท)</label>
+<input id="price" type="number" min="0" step="0.01" required>
+</div>
+
+<div>
+<label>จำนวนสินค้า</label>
+<input id="stock" type="number" min="0" step="1" required>
+</div>
+
+</div>
+
+<label>หมวดหมู่</label>
+<select id="category" required>
+<option value="">เลือกหมวดหมู่</option>
+<option value="ปากกา">ปากกา</option>
+<option value="ดินสอ">ดินสอ</option>
+<option value="สมุด">สมุด</option>
+<option value="ยางลบ">ยางลบ</option>
+<option value="อุปกรณ์เครื่องเขียน">อุปกรณ์เครื่องเขียน</option>
+<option value="อื่น ๆ">อื่น ๆ</option>
+</select>
+
+<label>รูปภาพสินค้า</label>
+<input id="image" type="file" accept="image/*">
+
+<p id="imageStatus"></p>
+
+<button type="submit" class="submit" id="saveBtn">
+บันทึกสินค้า
+</button>
+
+<button type="button" id="cancelEdit" style="display:none;background:#777;margin-top:10px">
+ยกเลิกการแก้ไข
+</button>
+
+</form>
+
+<div class="message" id="message"></div>
+</div>
+
+<div class="card">
+<h2>📦 จัดการสินค้า</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>รูปภาพ</th>
+<th>ชื่อสินค้า</th>
+<th>ราคา</th>
+<th>จำนวน</th>
+<th>หมวดหมู่</th>
+<th>จัดการ</th>
+</tr>
+</thead>
+<tbody id="productList">
+<tr><td colspan="6">กำลังโหลดสินค้า...</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let products = [];
+let currentUser = null;
+
+const form = document.getElementById("productForm");
+const message = document.getElementById("message");
+
+function showMessage(text,color="#327dbb"){
+message.textContent=text;
+message.style.color=color;
+}
+
+async function checkAdmin(){
+
+const {data:{user},error} = await db.auth.getUser();
+
+if(error || !user){
+alert("กรุณาเข้าสู่ระบบก่อน");
+location.href="login.html";
+return false;
+}
+
+currentUser=user;
+
+const {data:profile,error:profileError} = await db
+.from("profiles")
+.select("role")
+.eq("id",user.id)
+.single();
+
+if(profileError || profile?.role !== "admin"){
+alert("บัญชีนี้ไม่มีสิทธิ์ Admin");
+location.href="index.html";
+return false;
+}
+
+return true;
+}
+
+async function loadProducts(){
+
+const {data,error} = await db
+.from("products")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+showMessage("โหลดสินค้าไม่สำเร็จ: "+error.message,"red");
+return;
+}
+
+products=data||[];
+
+renderProducts();
+updateStats();
+
+}
+
+function renderProducts(){
+
+const tbody=document.getElementById("productList");
+
+if(products.length===0){
+tbody.innerHTML='<tr><td colspan="6">ยังไม่มีสินค้า</td></tr>';
+return;
+}
+
+tbody.innerHTML=products.map(p=>{
+
+const image=p.image_url
+? `<img class="product-img" src="${escapeHTML(p.image_url)}" alt="รูปสินค้า">`
+: "ไม่มีรูป";
+
+return `
+<tr>
+<td>${image}</td>
+<td>${escapeHTML(p.name)}</td>
+<td>${Number(p.price).toLocaleString("th-TH")}</td>
+<td>${Number(p.stock)}</td>
+<td>${escapeHTML(p.category||"-")}</td>
+<td>
+<button class="edit" data-action="edit" data-id="${p.id}">แก้ไข</button>
+<button class="delete" data-action="delete" data-id="${p.id}">ลบ</button>
+</td>
+</tr>
+`;
+
+}).join("");
+
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,function(char){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[char];
+});
+}
+
+function updateStats(){
+
+const total=products.length;
+
+const stock=products.reduce((sum,p)=>sum+Number(p.stock||0),0);
+
+const value=products.reduce((sum,p)=>{
+return sum+(Number(p.price||0)*Number(p.stock||0));
+},0);
+
+document.getElementById("totalProducts").textContent=total;
+
+document.getElementById("totalStock").textContent=stock;
+
+document.getElementById("totalValue").textContent=
+value.toLocaleString("th-TH");
+
+}
+
+async function uploadImage(file){
+
+if(!file)return null;
+
+if(!file.type.startsWith("image/")){
+throw new Error("กรุณาเลือกไฟล์รูปภาพ");
+}
+
+if(file.size>5*1024*1024){
+throw new Error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+}
+
+const extension=file.name.split(".").pop().toLowerCase();
+
+const safeExtension=/^[a-z0-9]+$/.test(extension)
+? extension
+: "jpg";
+
+const path=`products/${crypto.randomUUID()}.${safeExtension}`;
+
+const {error}=await db.storage
+.from("product-images")
+.upload(path,file,{upsert:false});
+
+if(error)throw error;
+
+const {data}=db.storage
+.from("product-images")
+.getPublicUrl(path);
+
+return data.publicUrl;
+
+}
+
+form.addEventListener("submit",async function(e){
+
+e.preventDefault();
+
+const saveBtn=document.getElementById("saveBtn");
+saveBtn.disabled=true;
+
+try{
+
+const id=document.getElementById("productId").value;
+
+const file=document.getElementById("image").files[0];
+
+let imageUrl=null;
+
+if(file){
+imageUrl=await uploadImage(file);
+}
+
+const product={
+
+name:document.getElementById("name").value.trim(),
+
+description:document.getElementById("description").value.trim(),
+
+price:Number(document.getElementById("price").value),
+
+stock:Number(document.getElementById("stock").value),
+
+category:document.getElementById("category").value,
+
+is_active:true
+
+};
+
+if(imageUrl){
+product.image_url=imageUrl;
+}
+
+if(id){
+
+const {error}=await db
+.from("products")
+.update(product)
+.eq("id",id);
+
+if(error)throw error;
+
+showMessage("แก้ไขสินค้าสำเร็จ","#218838");
+
+}else{
+
+if(!imageUrl){
+throw new Error("กรุณาเลือกรูปภาพสินค้า");
+}
+
+product.image_url=imageUrl;
+
+const {error}=await db
+.from("products")
+.insert(product);
+
+if(error)throw error;
+
+showMessage("เพิ่มสินค้าสำเร็จ","#218838");
+
+}
+
+resetForm();
+await loadProducts();
+
+}catch(error){
+
+console.error(error);
+showMessage("เกิดข้อผิดพลาด: "+error.message,"red");
+
+}finally{
+
+saveBtn.disabled=false;
+saveBtn.textContent="บันทึกสินค้า";
+
+}
+
+});
+
+function editProduct(id){
+
+const p=products.find(item=>String(item.id)===String(id));
+
+if(!p)return;
+
+document.getElementById("productId").value=p.id;
+document.getElementById("name").value=p.name;
+document.getElementById("description").value=p.description||"";
+document.getElementById("price").value=p.price;
+document.getElementById("stock").value=p.stock;
+document.getElementById("category").value=p.category||"";
+
+document.getElementById("formTitle").textContent="✏️ แก้ไขสินค้า";
+
+document.getElementById("saveBtn").textContent="บันทึกการแก้ไข";
+
+document.getElementById("cancelEdit").style.display="block";
+
+document.getElementById("imageStatus").textContent=
+p.image_url?"มีรูปภาพเดิมแล้ว หากไม่เลือกไฟล์ใหม่จะใช้รูปเดิม":"";
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function resetForm(){
+
+form.reset();
+
+document.getElementById("productId").value="";
+
+document.getElementById("formTitle").textContent="➕ เพิ่มสินค้าใหม่";
+
+document.getElementById("saveBtn").textContent="บันทึกสินค้า";
+
+document.getElementById("cancelEdit").style.display="none";
+
+document.getElementById("imageStatus").textContent="";
+
+}
+
+document.getElementById("productList").addEventListener("click",async function(e){
+
+const button=e.target.closest("button[data-action]");
+
+if(!button)return;
+
+const id=button.dataset.id;
+const action=button.dataset.action;
+
+if(action==="edit"){
+editProduct(id);
+return;
+}
+
+if(action==="delete"){
+
+const confirmed=confirm("ต้องการลบสินค้านี้หรือไม่?");
+
+if(!confirmed)return;
+
+const {error}=await db
+.from("products")
+.delete()
+.eq("id",id);
+
+if(error){
+showMessage("ลบสินค้าไม่สำเร็จ: "+error.message,"red");
+return;
+}
+
+showMessage("ลบสินค้าสำเร็จ","#218838");
+
+await loadProducts();
+
+}
+
+});
+
+document.getElementById("cancelEdit").addEventListener("click",resetForm);
+
+document.getElementById("logoutBtn").addEventListener("click",async function(){
+
+await db.auth.signOut();
+
+location.href="login.html";
+
+});
+
+(async function(){
+
+const allowed=await checkAdmin();
+
+if(allowed){
+await loadProducts();
+}
+
+})();
+
+</script>
+
+</body>
+</html>
