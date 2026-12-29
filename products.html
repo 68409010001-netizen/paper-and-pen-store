@@ -3,101 +3,482 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>สินค้าทั้งหมด | PAPER & PEN STORE</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Kanit',sans-serif;background:#f3f8ff;color:#29466b}
-header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 3px 12px #dce8f5}
-.logo{font-size:23px;font-weight:700;color:#397fc1}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-nav a{text-decoration:none;color:#29466b}
-.container{width:90%;margin:35px auto}
-h1{color:#327dbb;margin-bottom:20px}
-.search{width:100%;max-width:450px;padding:13px;border:1px solid #c9def2;border-radius:25px;font:inherit;margin-bottom:25px}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #dce8f5;padding-bottom:15px}
-.card img{width:100%;height:190px;object-fit:cover;background:#edf5ff}
-.info{padding:15px}
-.info h3{margin-bottom:8px}
-.price{color:#3184c8;font-size:20px;font-weight:600;margin-bottom:12px}
-.detail{display:block;text-align:center;background:#e3f1ff;color:#327dbb;padding:10px;border-radius:10px;text-decoration:none}
-footer{text-align:center;background:#dceeff;padding:25px;margin-top:50px}
+
+body{
+font-family:'Kanit',sans-serif;
+background:#f3f8ff;
+color:#29466b;
+}
+
+header{
+background:white;
+padding:18px 6%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+box-shadow:0 3px 12px #dce8f5;
+}
+
+.logo{
+font-size:23px;
+font-weight:700;
+color:#397fc1;
+}
+
+nav{
+display:flex;
+gap:18px;
+flex-wrap:wrap;
+}
+
+nav a{
+text-decoration:none;
+color:#29466b;
+}
+
+.container{
+width:90%;
+margin:35px auto;
+}
+
+h1{
+color:#327dbb;
+margin-bottom:20px;
+}
+
+.search{
+width:100%;
+max-width:450px;
+padding:13px;
+border:1px solid #c9def2;
+border-radius:25px;
+font:inherit;
+margin-bottom:25px;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+border-radius:16px;
+overflow:hidden;
+box-shadow:0 3px 12px #dce8f5;
+padding-bottom:15px;
+}
+
+.card img{
+width:100%;
+height:190px;
+object-fit:cover;
+background:#edf5ff;
+}
+
+.info{
+padding:15px;
+}
+
+.info h3{
+margin-bottom:8px;
+}
+
+.price{
+color:#3184c8;
+font-size:20px;
+font-weight:600;
+margin:10px 0;
+}
+
+.stock{
+font-size:14px;
+margin-bottom:12px;
+}
+
+.detail{
+display:block;
+text-align:center;
+background:#e3f1ff;
+color:#327dbb;
+padding:10px;
+border-radius:10px;
+text-decoration:none;
+margin-bottom:10px;
+}
+
+.add-cart{
+width:100%;
+background:#428dca;
+color:white;
+border:none;
+padding:11px;
+border-radius:10px;
+font-family:inherit;
+font-size:15px;
+cursor:pointer;
+}
+
+.add-cart:hover{
+background:#286da8;
+}
+
+.add-cart:disabled{
+background:#aaa;
+cursor:not-allowed;
+}
+
+.cart-count{
+background:#428dca;
+color:white;
+padding:3px 9px;
+border-radius:20px;
+font-size:13px;
+}
+
+#message{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#218838;
+color:white;
+padding:12px 22px;
+border-radius:25px;
+display:none;
+z-index:100;
+text-align:center;
+}
+
+footer{
+text-align:center;
+background:#dceeff;
+padding:25px;
+margin-top:50px;
+}
+
+@media(max-width:600px){
+header{
+flex-direction:column;
+}
+nav{
+justify-content:center;
+}
+}
 </style>
 </head>
+
 <body>
+
 <header>
+
 <div class="logo">📘 PAPER & PEN STORE</div>
+
 <nav>
 <a href="index.html">หน้าหลัก</a>
 <a href="products.html">สินค้าทั้งหมด</a>
+
+<a href="cart.html">
+🛒 ตะกร้าสินค้า
+<span class="cart-count" id="cartCount">0</span>
+</a>
+
 <a href="register.html">สมัครสมาชิก</a>
 <a href="login.html">เข้าสู่ระบบ</a>
 </nav>
+
 </header>
+
 <div class="container">
+
 <h1>🛍️ สินค้าทั้งหมด</h1>
-<input type="text" id="search" class="search" placeholder="ค้นหาสินค้า...">
-<div id="productList" class="products">กำลังโหลดสินค้า...</div>
+
+<input
+type="text"
+id="search"
+class="search"
+placeholder="ค้นหาสินค้า..."
+>
+
+<div id="productList" class="products">
+กำลังโหลดสินค้า...
 </div>
+
+</div>
+
+<div id="message"></div>
+
 <footer>
 <p>PAPER & PEN STORE</p>
 <p>ร้านเครื่องเขียนออนไลน์ © 2026</p>
 </footer>
+
 <script>
-const SUPABASE_URL = "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
+
+const SUPABASE_URL =
+"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"ใส่_PUBLISHABLE_KEY_ของคุณ";
+
 const db = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_ANON_KEY
 );
+
 let allProducts = [];
+
+const CART_KEY = "paper_pen_cart";
+
+// อ่านข้อมูลตะกร้า
+function getCart(){
+
+try{
+return JSON.parse(
+localStorage.getItem(CART_KEY)
+)||[];
+}catch(error){
+return [];
+}
+
+}
+
+// บันทึกข้อมูลตะกร้า
+function saveCart(cart){
+
+localStorage.setItem(
+CART_KEY,
+JSON.stringify(cart)
+);
+
+updateCartCount();
+
+}
+
+// อัปเดตจำนวนสินค้าในตะกร้า
+function updateCartCount(){
+
+const cart = getCart();
+
+const total = cart.reduce(
+(sum,item)=>sum+Number(item.quantity||0),
+0
+);
+
+document.getElementById("cartCount").textContent=total;
+
+}
+
+// แสดงข้อความ
+function showMessage(text){
+
+const message=document.getElementById("message");
+
+message.textContent=text;
+message.style.display="block";
+
+setTimeout(()=>{
+message.style.display="none";
+},2500);
+
+}
+
+// โหลดสินค้า
 async function loadProducts(){
-const list = document.getElementById("productList");
-const {data,error} = await db
+
+const list=document.getElementById("productList");
+
+const {data,error}=await db
 .from("products")
 .select("*")
 .eq("is_active",true)
 .order("created_at",{ascending:false});
+
 if(error){
-list.textContent="ไม่สามารถโหลดสินค้าได้ กรุณาตรวจสอบ Supabase";
+
+list.textContent="ไม่สามารถโหลดสินค้าได้";
 console.error(error);
+
 return;
+
 }
+
 allProducts=data||[];
+
 displayProducts(allProducts);
+
 }
+
+// แสดงสินค้า
 function displayProducts(products){
+
 const list=document.getElementById("productList");
+
 if(!products.length){
+
 list.textContent="ยังไม่มีสินค้าในร้าน";
 return;
+
 }
-list.innerHTML=products.map(p=>`
+
+list.innerHTML=products.map(p=>{
+
+const stock=Math.max(0,Number(p.stock)||0);
+
+const imageURL=p.image_url||"https://placehold.co/400x300?text=Product";
+
+return `
+
 <div class="card">
-<img src="${escapeHTML(p.image_url || 'https://placehold.co/400x300?text=Product')}" alt="${escapeHTML(p.name)}">
+
+<img
+src="${escapeHTML(imageURL)}"
+alt="${escapeHTML(p.name)}"
+>
+
 <div class="info">
+
 <h3>${escapeHTML(p.name)}</h3>
-<p>หมวดหมู่: ${escapeHTML(p.category||'-')}</p>
-<div class="price">฿${Number(p.price).toLocaleString("th-TH")}</div>
-<a class="detail" href="product-detail.html?id=${encodeURIComponent(p.id)}">ดูรายละเอียดสินค้า</a>
+
+<p>หมวดหมู่: ${escapeHTML(p.category||"-")}</p>
+
+<div class="price">
+฿${Number(p.price).toLocaleString("th-TH")}
+</div>
+
+<p class="stock">
+คงเหลือ: ${stock} ชิ้น
+</p>
+
+<a
+class="detail"
+href="product-detail.html?id=${encodeURIComponent(p.id)}"
+>
+ดูรายละเอียดสินค้า
+</a>
+
+<button
+class="add-cart"
+onclick="addToCart('${escapeHTML(String(p.id))}')"
+${stock<=0?"disabled":""}
+>
+${stock<=0?"สินค้าหมด":"🛒 เพิ่มลงตะกร้า"}
+</button>
+
 </div>
 </div>
-`).join("");
+
+`;
+
+}).join("");
+
 }
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
+
+// เพิ่มสินค้าลงตะกร้า
+function addToCart(productId){
+
+const product=allProducts.find(
+p=>String(p.id)===String(productId)
+);
+
+if(!product)return;
+
+const stock=Number(product.stock)||0;
+
+if(stock<=0){
+
+showMessage("สินค้าหมดแล้ว");
+
+return;
+
 }
-document.getElementById("search").addEventListener("input",e=>{
-const keyword=e.target.value.toLowerCase();
-displayProducts(allProducts.filter(p=>
-(p.name||"").toLowerCase().includes(keyword)
-));
+
+const cart=getCart();
+
+const existing=cart.find(
+item=>String(item.id)===String(product.id)
+);
+
+if(existing){
+
+if(existing.quantity>=stock){
+
+showMessage("จำนวนสินค้าเกินสต็อกที่มี");
+
+return;
+
+}
+
+existing.quantity++;
+
+}else{
+
+cart.push({
+
+id:product.id,
+name:product.name,
+price:Number(product.price),
+image_url:product.image_url||"",
+stock:stock,
+quantity:1
+
 });
+
+}
+
+saveCart(cart);
+
+showMessage("เพิ่มสินค้าลงตะกร้าแล้ว 🛒");
+
+}
+
+// ป้องกัน HTML injection
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,c=>({
+
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+
+})[c]);
+
+}
+
+// ค้นหาสินค้า
+document.getElementById("search")
+.addEventListener("input",e=>{
+
+const keyword=e.target.value.toLowerCase();
+
+displayProducts(
+allProducts.filter(p=>
+(p.name||"").toLowerCase().includes(keyword)
+)
+);
+
+});
+
+// เริ่มต้นระบบ
+updateCartCount();
+
 loadProducts();
+
 </script>
+
 </body>
 </html>
