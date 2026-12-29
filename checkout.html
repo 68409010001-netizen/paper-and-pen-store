@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ยืนยันคำสั่งซื้อ | PAPER & PEN STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Kanit',sans-serif;background:#f3f8ff;color:#29466b}
+header{background:white;padding:18px 6%;box-shadow:0 3px 12px #dce8f5}
+.logo{font-size:22px;font-weight:700;color:#397fc1}
+.container{width:90%;max-width:750px;margin:30px auto}
+.box{background:white;padding:25px;border-radius:15px;margin-bottom:20px;box-shadow:0 3px 12px #dce8f5}
+h1,h2{color:#327dbb;margin-bottom:18px}
+label{display:block;margin:13px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid #cbdced;border-radius:9px;font-family:inherit;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:13px;background:#428dca;color:white;border:0;border-radius:25px;font-family:inherit;font-size:16px;cursor:pointer;margin-top:15px}
+.item{padding:10px 0;border-bottom:1px solid #e5edf5}
+.total{font-size:22px;color:#327dbb;font-weight:700;margin-top:15px}
+.back{display:block;margin-top:15px;color:#327dbb;text-decoration:none}
+</style>
+</head>
+
+<body>
+<header>
+<div class="logo">📘 PAPER & PEN STORE</div>
+</header>
+
+<div class="container">
+<h1>📦 ข้อมูลการจัดส่ง</h1>
+
+<div class="box">
+<h2>รายการสินค้า</h2>
+<div id="items"></div>
+<div class="total" id="total"></div>
+</div>
+
+<form id="checkoutForm" class="box">
+<h2>ข้อมูลผู้ซื้อ</h2>
+
+<label>ชื่อ-นามสกุล</label>
+<input id="name" required maxlength="100">
+
+<label>เบอร์โทรศัพท์</label>
+<input id="phone" type="tel" required maxlength="20">
+
+<label>ที่อยู่จัดส่ง</label>
+<textarea id="address" required maxlength="500"
+placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+
+<label>หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+<textarea id="note" maxlength="500"></textarea>
+
+<button type="submit">ยืนยันข้อมูลการจัดส่ง</button>
+<a class="back" href="cart.html">← กลับไปแก้ไขตะกร้าสินค้า</a>
+</form>
+</div>
+
+<script>
+const cartKey="paper_pen_cart";
+
+function getCart(){
+try{return JSON.parse(localStorage.getItem(cartKey))||[]}
+catch(e){return []}
+}
+
+const cart=getCart();
+const items=document.getElementById("items");
+
+if(cart.length===0){
+items.textContent="ไม่มีสินค้าในตะกร้า";
+document.getElementById("total").textContent="";
+document.getElementById("checkoutForm").style.display="none";
+}else{
+let total=0;
+cart.forEach(item=>{
+const price=Number(item.price)||0;
+const qty=Number(item.quantity)||0;
+total+=price*qty;
+
+const row=document.createElement("div");
+row.className="item";
+row.textContent=`${item.name} × ${qty} = ฿${(price*qty).toLocaleString("th-TH")}`;
+items.appendChild(row);
+});
+document.getElementById("total").textContent=
+"ยอดรวม ฿"+total.toLocaleString("th-TH");
+}
+
+document.getElementById("checkoutForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+if(cart.length===0){
+alert("ไม่มีสินค้าในตะกร้า");
+return;
+}
+
+const customer={
+name:document.getElementById("name").value.trim(),
+phone:document.getElementById("phone").value.trim(),
+address:document.getElementById("address").value.trim(),
+note:document.getElementById("note").value.trim()
+};
+
+if(!customer.name||!customer.phone||!customer.address){
+alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+return;
+}
+
+sessionStorage.setItem("paper_pen_checkout",JSON.stringify(customer));
+
+alert("บันทึกข้อมูลจัดส่งในขั้นตอนนี้เรียบร้อยแล้ว");
+});
+</script>
+</body>
+</html>
