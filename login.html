@@ -162,9 +162,9 @@ a {
 
 <script>
 
-// =====================================
-// 1. ตั้งค่าการเชื่อมต่อ Supabase
-// =====================================
+// ======================================
+// 1. ตั้งค่า Supabase
+// ======================================
 
 const SUPABASE_URL =
 "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
@@ -172,23 +172,53 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "ใส่_PUBLISHABLE_KEY_ของคุณ";
 
-const form = document.getElementById("loginForm");
-const btn = document.getElementById("loginBtn");
-const message = document.getElementById("message");
+const form =
+document.getElementById("loginForm");
+
+const btn =
+document.getElementById("loginBtn");
+
+const message =
+document.getElementById("message");
 
 let db = null;
+
+// ======================================
+// 2. แสดงข้อความ
+// ======================================
 
 function showMessage(text, type) {
 
     message.textContent = text;
-    message.className = "message " + type;
+
+    message.className =
+        "message " + type;
 
 }
+
+// ======================================
+// 3. สร้าง Supabase Client
+// ======================================
 
 try {
 
     if (!window.supabase) {
-        throw new Error("โหลด Supabase ไม่สำเร็จ");
+
+        throw new Error(
+            "ไม่สามารถโหลด Supabase Library ได้"
+        );
+
+    }
+
+    if (
+        !SUPABASE_KEY ||
+        SUPABASE_KEY === "ใส่_PUBLISHABLE_KEY_ของคุณ"
+    ) {
+
+        throw new Error(
+            "กรุณาตั้งค่า Publishable Key ก่อน"
+        );
+
     }
 
     db = window.supabase.createClient(
@@ -198,8 +228,11 @@ try {
 
 } catch (error) {
 
+    console.error("Supabase Init Error:", error);
+
     showMessage(
-        "เชื่อมต่อระบบไม่สำเร็จ: " + error.message,
+        "เชื่อมต่อระบบไม่สำเร็จ: " +
+        (error.message || String(error)),
         "error"
     );
 
@@ -207,9 +240,9 @@ try {
 
 }
 
-// =====================================
-// 2. ระบบเข้าสู่ระบบ
-// =====================================
+// ======================================
+// 4. เข้าสู่ระบบ
+// ======================================
 
 form.addEventListener("submit", async function(e) {
 
@@ -218,7 +251,24 @@ form.addEventListener("submit", async function(e) {
     if (!db) {
 
         showMessage(
-            "ไม่สามารถเชื่อมต่อ Supabase ได้",
+            "ระบบยังไม่พร้อม กรุณาตรวจสอบการเชื่อมต่อ",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const email =
+        document.getElementById("email").value.trim();
+
+    const password =
+        document.getElementById("password").value;
+
+    if (!email || !password) {
+
+        showMessage(
+            "กรุณากรอกอีเมลและรหัสผ่าน",
             "error"
         );
 
@@ -228,61 +278,80 @@ form.addEventListener("submit", async function(e) {
 
     btn.disabled = true;
 
-    btn.textContent = "กำลังเข้าสู่ระบบ...";
+    btn.textContent =
+        "กำลังเข้าสู่ระบบ...";
 
     showMessage("", "");
 
-    const email =
-        document.getElementById("email").value.trim();
-
-    const password =
-        document.getElementById("password").value;
-
     try {
 
-        // ตรวจสอบข้อมูลเข้าสู่ระบบ
+        // เข้าสู่ระบบด้วย Supabase Auth
 
-        const { data, error } =
+        const loginResult =
             await db.auth.signInWithPassword({
 
                 email: email,
+
                 password: password
 
             });
 
-        if (error) {
-            throw error;
+        if (loginResult.error) {
+
+            throw loginResult.error;
+
         }
 
-        if (!data.user) {
+        const user = loginResult.data?.user;
+
+        if (!user) {
 
             throw new Error(
-                "ไม่พบข้อมูลบัญชีผู้ใช้"
+                "ไม่พบข้อมูลผู้ใช้งาน"
             );
 
         }
 
-        // =================================
-        // 3. ตรวจสอบสิทธิ์ผู้ใช้งาน
-        // =================================
+        // ตรวจสอบ Session
 
-        const { data: profile, error: profileError } =
+        const sessionResult =
+            await db.auth.getSession();
+
+        if (sessionResult.error) {
+
+            throw sessionResult.error;
+
+        }
+
+        if (!sessionResult.data?.session) {
+
+            throw new Error(
+                "ไม่พบ Session กรุณาลองเข้าสู่ระบบอีกครั้ง"
+            );
+
+        }
+
+        // ตรวจสอบสิทธิ์จาก profiles
+
+        const profileResult =
             await db
             .from("profiles")
             .select("role")
-            .eq("id", data.user.id)
+            .eq("id", user.id)
             .maybeSingle();
 
-        if (profileError) {
+        if (profileResult.error) {
+
             throw new Error(
                 "ตรวจสอบสิทธิ์ไม่สำเร็จ: " +
-                profileError.message
+                profileResult.error.message
             );
+
         }
 
-        // =================================
-        // 4. แยก Admin และ User
-        // =================================
+        const profile = profileResult.data;
+
+        // แยกสิทธิ์ Admin และ User
 
         if (profile && profile.role === "admin") {
 
@@ -293,7 +362,7 @@ form.addEventListener("submit", async function(e) {
 
             setTimeout(function() {
 
-                window.location.href = "admin.html";
+                window.location.replace("admin.html");
 
             }, 800);
 
@@ -306,7 +375,7 @@ form.addEventListener("submit", async function(e) {
 
             setTimeout(function() {
 
-                window.location.href = "index.html";
+                window.location.replace("index.html");
 
             }, 800);
 
@@ -314,27 +383,43 @@ form.addEventListener("submit", async function(e) {
 
     } catch (error) {
 
-        console.error("Login Error:", error);
+        console.error(
+            "LOGIN ERROR DETAILS:",
+            error
+        );
 
-        let errorText = error.message || "เกิดข้อผิดพลาด";
+        let errorName =
+            error?.name || "UnknownError";
+
+        let errorMessage =
+            error?.message ||
+            String(error);
 
         if (
-            errorText.toLowerCase().includes("invalid login credentials")
+            errorMessage.toLowerCase().includes(
+                "invalid login credentials"
+            )
         ) {
 
-            errorText =
+            errorMessage =
                 "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
 
         }
 
         showMessage(
-            "เข้าสู่ระบบไม่สำเร็จ: " + errorText,
+            "ประเภทข้อผิดพลาด: " +
+            errorName +
+            " | รายละเอียด: " +
+            errorMessage,
             "error"
         );
 
+    } finally {
+
         btn.disabled = false;
 
-        btn.textContent = "เข้าสู่ระบบ";
+        btn.textContent =
+            "เข้าสู่ระบบ";
 
     }
 
