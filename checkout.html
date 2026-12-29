@@ -3,42 +3,154 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ยืนยันคำสั่งซื้อ | PAPER & PEN STORE</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Kanit',sans-serif;background:#f3f8ff;color:#29466b}
-header{background:white;padding:18px 6%;box-shadow:0 3px 12px #dce8f5}
-.logo{font-size:22px;font-weight:700;color:#397fc1}
-.container{width:90%;max-width:750px;margin:30px auto}
-.box{background:white;padding:25px;border-radius:15px;margin-bottom:20px;box-shadow:0 3px 12px #dce8f5}
-h1,h2{color:#327dbb;margin-bottom:18px}
-label{display:block;margin:13px 0 6px}
-input,textarea{width:100%;padding:12px;border:1px solid #cbdced;border-radius:9px;font-family:inherit;font-size:15px}
-textarea{min-height:90px;resize:vertical}
-button{width:100%;padding:13px;background:#428dca;color:white;border:0;border-radius:25px;font-family:inherit;font-size:16px;cursor:pointer;margin-top:15px}
-.item{padding:10px 0;border-bottom:1px solid #e5edf5}
-.total{font-size:22px;color:#327dbb;font-weight:700;margin-top:15px}
-.back{display:block;margin-top:15px;color:#327dbb;text-decoration:none}
+
+body{
+font-family:'Kanit',sans-serif;
+background:#f3f8ff;
+color:#29466b;
+}
+
+header{
+background:white;
+padding:18px 6%;
+box-shadow:0 3px 12px #dce8f5;
+}
+
+.logo{
+font-size:22px;
+font-weight:700;
+color:#397fc1;
+}
+
+.container{
+width:90%;
+max-width:750px;
+margin:30px auto;
+}
+
+.box{
+background:white;
+padding:25px;
+border-radius:15px;
+margin-bottom:20px;
+box-shadow:0 3px 12px #dce8f5;
+}
+
+h1,h2{
+color:#327dbb;
+margin-bottom:18px;
+}
+
+label{
+display:block;
+margin:13px 0 6px;
+}
+
+input,textarea{
+width:100%;
+padding:12px;
+border:1px solid #cbdced;
+border-radius:9px;
+font-family:inherit;
+font-size:15px;
+}
+
+textarea{
+min-height:90px;
+resize:vertical;
+}
+
+button{
+width:100%;
+padding:13px;
+background:#428dca;
+color:white;
+border:0;
+border-radius:25px;
+font-family:inherit;
+font-size:16px;
+cursor:pointer;
+margin-top:15px;
+}
+
+button:disabled{
+opacity:.6;
+cursor:not-allowed;
+}
+
+.item{
+padding:10px 0;
+border-bottom:1px solid #e5edf5;
+}
+
+.total{
+font-size:22px;
+color:#327dbb;
+font-weight:700;
+margin-top:15px;
+}
+
+.back{
+display:block;
+margin-top:15px;
+color:#327dbb;
+text-decoration:none;
+}
+
+.message{
+padding:15px;
+background:#eaf5ff;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+.success{
+color:#16834a;
+font-weight:600;
+}
+
+.error{
+color:#c0392b;
+}
+
 </style>
 </head>
 
 <body>
+
 <header>
 <div class="logo">📘 PAPER & PEN STORE</div>
 </header>
 
 <div class="container">
+
 <h1>📦 ข้อมูลการจัดส่ง</h1>
 
+<div id="loginMessage" class="message">
+กำลังตรวจสอบบัญชีผู้ใช้...
+</div>
+
 <div class="box">
+
 <h2>รายการสินค้า</h2>
+
 <div id="items"></div>
+
 <div class="total" id="total"></div>
+
 </div>
 
 <form id="checkoutForm" class="box">
+
 <h2>ข้อมูลผู้ซื้อ</h2>
 
 <label>ชื่อ-นามสกุล</label>
@@ -48,72 +160,298 @@ button{width:100%;padding:13px;background:#428dca;color:white;border:0;border-ra
 <input id="phone" type="tel" required maxlength="20">
 
 <label>ที่อยู่จัดส่ง</label>
-<textarea id="address" required maxlength="500"
-placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+<textarea
+id="address"
+required
+maxlength="500"
+placeholder="กรอกที่อยู่จัดส่ง"
+></textarea>
 
 <label>หมายเหตุเพิ่มเติม (ถ้ามี)</label>
 <textarea id="note" maxlength="500"></textarea>
 
-<button type="submit">ยืนยันข้อมูลการจัดส่ง</button>
-<a class="back" href="cart.html">← กลับไปแก้ไขตะกร้าสินค้า</a>
+<button type="submit" id="submitBtn" disabled>
+ยืนยันคำสั่งซื้อ
+</button>
+
+<a class="back" href="cart.html">
+← กลับไปแก้ไขตะกร้าสินค้า
+</a>
+
 </form>
+
 </div>
 
 <script>
-const cartKey="paper_pen_cart";
+
+// 1. เชื่อมต่อ Supabase
+
+const SUPABASE_URL =
+"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
+
+const SUPABASE_KEY =
+"ใส่_PUBLISHABLE_KEY_ของคุณ";
+
+const supabase = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+// 2. อ่านตะกร้าสินค้า
+
+const CART_KEY = "paper_pen_cart";
 
 function getCart(){
-try{return JSON.parse(localStorage.getItem(cartKey))||[]}
-catch(e){return []}
+
+try{
+return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+}catch(e){
+return [];
 }
 
-const cart=getCart();
-const items=document.getElementById("items");
+}
 
-if(cart.length===0){
-items.textContent="ไม่มีสินค้าในตะกร้า";
-document.getElementById("total").textContent="";
-document.getElementById("checkoutForm").style.display="none";
-}else{
-let total=0;
-cart.forEach(item=>{
-const price=Number(item.price)||0;
-const qty=Number(item.quantity)||0;
-total+=price*qty;
+let cart = getCart();
 
-const row=document.createElement("div");
-row.className="item";
-row.textContent=`${item.name} × ${qty} = ฿${(price*qty).toLocaleString("th-TH")}`;
-items.appendChild(row);
+const itemsElement =
+document.getElementById("items");
+
+const totalElement =
+document.getElementById("total");
+
+const form =
+document.getElementById("checkoutForm");
+
+const submitBtn =
+document.getElementById("submitBtn");
+
+const loginMessage =
+document.getElementById("loginMessage");
+
+let currentUser = null;
+
+// 3. แสดงสินค้า
+
+function renderCart(){
+
+cart = getCart();
+
+if(cart.length === 0){
+
+itemsElement.textContent =
+"ไม่มีสินค้าในตะกร้า";
+
+totalElement.textContent = "";
+
+submitBtn.disabled = true;
+
+return;
+
+}
+
+let total = 0;
+
+itemsElement.innerHTML = "";
+
+cart.forEach(item => {
+
+const price = Number(item.price) || 0;
+
+const quantity = Number(item.quantity) || 0;
+
+total += price * quantity;
+
+const row = document.createElement("div");
+
+row.className = "item";
+
+row.textContent =
+`${item.name} × ${quantity}`;
+
+itemsElement.appendChild(row);
+
 });
-document.getElementById("total").textContent=
-"ยอดรวม ฿"+total.toLocaleString("th-TH");
+
+totalElement.textContent =
+"ยอดรวมเบื้องต้น ฿" +
+total.toLocaleString("th-TH");
+
 }
 
-document.getElementById("checkoutForm").addEventListener("submit",function(e){
+// 4. ตรวจสอบ Login
+
+async function checkLogin(){
+
+const {
+data: { session },
+error
+} = await supabase.auth.getSession();
+
+if(error || !session){
+
+currentUser = null;
+
+loginMessage.innerHTML =
+'กรุณา <a href="login.html">เข้าสู่ระบบ</a> ก่อนสั่งซื้อ';
+
+submitBtn.disabled = true;
+
+return;
+
+}
+
+currentUser = session.user;
+
+loginMessage.textContent =
+"เข้าสู่ระบบแล้ว สามารถดำเนินการสั่งซื้อได้";
+
+loginMessage.className =
+"message success";
+
+submitBtn.disabled =
+cart.length === 0;
+
+}
+
+// 5. ส่งคำสั่งซื้อไป Supabase
+
+form.addEventListener("submit", async function(e){
+
 e.preventDefault();
 
-if(cart.length===0){
-alert("ไม่มีสินค้าในตะกร้า");
+if(!currentUser){
+
+alert("กรุณาเข้าสู่ระบบก่อน");
+
 return;
+
 }
 
-const customer={
-name:document.getElementById("name").value.trim(),
-phone:document.getElementById("phone").value.trim(),
-address:document.getElementById("address").value.trim(),
-note:document.getElementById("note").value.trim()
+cart = getCart();
+
+if(cart.length === 0){
+
+alert("ไม่มีสินค้าในตะกร้า");
+
+return;
+
+}
+
+const customer = {
+
+name: document.getElementById("name").value.trim(),
+
+phone: document.getElementById("phone").value.trim(),
+
+address: document.getElementById("address").value.trim(),
+
+note: document.getElementById("note").value.trim()
+
 };
 
-if(!customer.name||!customer.phone||!customer.address){
-alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+if(!customer.name ||
+!customer.phone ||
+!customer.address){
+
+alert("กรุณากรอกข้อมูลให้ครบ");
+
 return;
+
 }
 
-sessionStorage.setItem("paper_pen_checkout",JSON.stringify(customer));
+// ส่งเฉพาะรหัสสินค้าและจำนวน
+// ให้ฐานข้อมูลตรวจสอบราคาและสต็อกเอง
 
-alert("บันทึกข้อมูลจัดส่งในขั้นตอนนี้เรียบร้อยแล้ว");
+const orderItems = cart.map(item => ({
+
+product_id: String(item.id),
+
+quantity: Number(item.quantity)
+
+}));
+
+if(orderItems.some(item =>
+!item.product_id ||
+!Number.isInteger(item.quantity) ||
+item.quantity <= 0
+)){
+
+alert("ข้อมูลสินค้าไม่ถูกต้อง กรุณาตรวจสอบตะกร้า");
+
+return;
+
+}
+
+submitBtn.disabled = true;
+
+submitBtn.textContent = "กำลังบันทึกคำสั่งซื้อ...";
+
+try{
+
+const { data, error } = await supabase.rpc(
+"create_customer_order",
+{
+p_customer_name: customer.name,
+p_phone: customer.phone,
+p_address: customer.address,
+p_note: customer.note,
+p_items: orderItems
+}
+);
+
+if(error){
+
+throw error;
+
+}
+
+// บันทึกสำเร็จ
+
+localStorage.removeItem(CART_KEY);
+
+sessionStorage.removeItem("paper_pen_checkout");
+
+itemsElement.innerHTML =
+'<p class="success">บันทึกคำสั่งซื้อสำเร็จ</p>';
+
+totalElement.textContent = "";
+
+form.innerHTML = `
+<div class="message success">
+<h2>🎉 สั่งซื้อสำเร็จ</h2>
+<p>เลขที่คำสั่งซื้อ: ${data}</p>
+<p>กรุณาจดเลขที่คำสั่งซื้อไว้</p>
+</div>
+<a class="back" href="products.html">
+กลับไปหน้าร้านค้า
+</a>
+`;
+
+}catch(error){
+
+console.error("Checkout error:", error);
+
+alert(
+"ไม่สามารถบันทึกคำสั่งซื้อได้: " +
+(error.message || "กรุณาลองใหม่")
+);
+
+submitBtn.disabled = false;
+
+submitBtn.textContent =
+"ยืนยันคำสั่งซื้อ";
+
+}
+
 });
+
+// เริ่มต้นระบบ
+
+renderCart();
+
+checkLogin();
+
 </script>
+
 </body>
 </html>
