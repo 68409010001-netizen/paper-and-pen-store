@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ตะกร้าสินค้า | PAPER & PEN STORE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:'Kanit',sans-serif;
+background:#f3f8ff;
+color:#29466b;
+}
+
+header{
+background:white;
+padding:18px 6%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+box-shadow:0 3px 12px #dce8f5;
+}
+
+.logo{
+font-size:22px;
+font-weight:700;
+color:#397fc1;
+}
+
+nav{
+display:flex;
+gap:18px;
+flex-wrap:wrap;
+}
+
+nav a{
+text-decoration:none;
+color:#29466b;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:35px auto;
+}
+
+h1{
+color:#327dbb;
+margin-bottom:25px;
+}
+
+.cart-item{
+background:white;
+border-radius:15px;
+padding:15px;
+margin-bottom:15px;
+display:flex;
+align-items:center;
+gap:18px;
+box-shadow:0 3px 12px #dce8f5;
+}
+
+.cart-item img{
+width:100px;
+height:100px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.item-info{
+flex:1;
+}
+
+.item-info h3{
+margin-bottom:8px;
+}
+
+.price{
+color:#3184c8;
+font-size:18px;
+font-weight:600;
+}
+
+.quantity{
+display:flex;
+align-items:center;
+gap:12px;
+margin-top:12px;
+}
+
+.quantity button{
+border:none;
+background:#e3f1ff;
+color:#327dbb;
+width:32px;
+height:32px;
+border-radius:8px;
+font-size:18px;
+cursor:pointer;
+}
+
+.remove{
+border:none;
+background:#ffe6e6;
+color:#dc3545;
+padding:9px 13px;
+border-radius:8px;
+cursor:pointer;
+font-family:inherit;
+}
+
+.summary{
+background:white;
+padding:25px;
+border-radius:15px;
+margin-top:25px;
+box-shadow:0 3px 12px #dce8f5;
+}
+
+.total{
+font-size:23px;
+font-weight:700;
+color:#327dbb;
+margin:15px 0;
+}
+
+.checkout{
+display:block;
+width:100%;
+text-align:center;
+background:#428dca;
+color:white;
+padding:13px;
+border:none;
+border-radius:25px;
+font-family:inherit;
+font-size:16px;
+text-decoration:none;
+cursor:pointer;
+}
+
+.empty{
+text-align:center;
+background:white;
+padding:40px;
+border-radius:15px;
+}
+
+.back{
+display:inline-block;
+margin-top:20px;
+color:#327dbb;
+text-decoration:none;
+}
+
+@media(max-width:600px){
+.cart-item{
+flex-wrap:wrap;
+}
+.cart-item img{
+width:80px;
+height:80px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">📘 PAPER & PEN STORE</div>
+
+<nav>
+<a href="index.html">หน้าหลัก</a>
+<a href="products.html">สินค้าทั้งหมด</a>
+<a href="cart.html">🛒 ตะกร้าสินค้า</a>
+</nav>
+</header>
+
+<div class="container">
+
+<h1>🛒 ตะกร้าสินค้าของฉัน</h1>
+
+<div id="cartList"></div>
+
+<div id="summary" class="summary" style="display:none">
+
+<h2>สรุปคำสั่งซื้อ</h2>
+
+<div id="totalItems"></div>
+
+<div class="total" id="totalPrice"></div>
+
+<button class="checkout" onclick="goCheckout()">
+ดำเนินการสั่งซื้อ
+</button>
+
+</div>
+
+<a class="back" href="products.html">
+← กลับไปเลือกสินค้า
+</a>
+
+</div>
+
+<script>
+
+const CART_KEY="paper_pen_cart";
+
+function getCart(){
+
+try{
+return JSON.parse(localStorage.getItem(CART_KEY))||[];
+}catch(e){
+return [];
+}
+
+}
+
+function saveCart(cart){
+
+localStorage.setItem(CART_KEY,JSON.stringify(cart));
+
+renderCart();
+
+}
+
+function renderCart(){
+
+const cart=getCart();
+
+const list=document.getElementById("cartList");
+
+const summary=document.getElementById("summary");
+
+if(cart.length===0){
+
+list.innerHTML=`
+<div class="empty">
+<h2>ยังไม่มีสินค้าในตะกร้า 🛒</h2>
+<p>เลือกสินค้าที่ต้องการจากหน้าสินค้าก่อนค่ะ</p>
+<a class="back" href="products.html">เลือกซื้อสินค้า</a>
+</div>`;
+
+summary.style.display="none";
+
+return;
+
+}
+
+summary.style.display="block";
+
+list.innerHTML=cart.map((item,index)=>`
+
+<div class="cart-item">
+
+<img
+src="${escapeHTML(item.image_url||'https://placehold.co/200x200?text=Product')}"
+alt="${escapeHTML(item.name)}"
+>
+
+<div class="item-info">
+
+<h3>${escapeHTML(item.name)}</h3>
+
+<div class="price">
+฿${Number(item.price).toLocaleString("th-TH")}
+</div>
+
+<div class="quantity">
+
+<button onclick="changeQuantity(${index},-1)">−</button>
+
+<span>${item.quantity}</span>
+
+<button onclick="changeQuantity(${index},1)">+</button>
+
+</div>
+
+<p>
+รวมสินค้า:
+฿${(Number(item.price)*Number(item.quantity)).toLocaleString("th-TH")}
+</p>
+
+</div>
+
+<button class="remove" onclick="removeItem(${index})">
+ลบ
+</button>
+
+</div>
+
+`).join("");
+
+const totalQty=cart.reduce(
+(sum,item)=>sum+Number(item.quantity),0
+);
+
+const totalPrice=cart.reduce(
+(sum,item)=>sum+(Number(item.price)*Number(item.quantity)),0
+);
+
+document.getElementById("totalItems").textContent=
+"จำนวนสินค้าทั้งหมด: "+totalQty+" ชิ้น";
+
+document.getElementById("totalPrice").textContent=
+"ยอดรวม: ฿"+totalPrice.toLocaleString("th-TH");
+
+}
+
+function changeQuantity(index,change){
+
+const cart=getCart();
+
+const item=cart[index];
+
+const newQty=Number(item.quantity)+change;
+
+if(newQty<1)return;
+
+if(newQty>Number(item.stock)){
+
+alert("จำนวนสินค้าเกินสต็อกที่มี");
+
+return;
+
+}
+
+item.quantity=newQty;
+
+saveCart(cart);
+
+}
+
+function removeItem(index){
+
+if(!confirm("ต้องการลบสินค้านี้ออกจากตะกร้าหรือไม่?"))return;
+
+const cart=getCart();
+
+cart.splice(index,1);
+
+saveCart(cart);
+
+}
+
+function goCheckout(){
+
+window.location.href="checkout.html";
+
+}
+
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[c]);
+
+}
+
+renderCart();
+
+</script>
+
+</body>
+</html>
