@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>PAPER & PEN STORE | ร้านเครื่องเขียน</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -264,9 +265,12 @@ footer {
 </footer>
 
 <script>
-const SUPABASE_URL = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
+
+// ตั้งค่า Supabase
+const SUPABASE_URL = "ใส่_PROJECT_URL";
 const SUPABASE_ANON_KEY = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 
+// เชื่อมต่อฐานข้อมูล
 const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
@@ -274,17 +278,16 @@ const db = window.supabase.createClient(
 
 let allProducts = [];
 
+// โหลดสินค้า
 async function loadProducts() {
+
     const list = document.getElementById("productList");
 
- if (
-  !SUPABASE_URL ||
-  !SUPABASE_ANON_KEY ||
-  SUPABASE_URL.includes("ใส่_PROJECT_URL")
-) {
-  list.innerHTML = "<p>กรุณาตั้งค่า Supabase ก่อนแสดงสินค้า</p>";
-  return;
-}
+    if (
+        !SUPABASE_URL.startsWith("https://") ||
+        SUPABASE_URL.includes("ใส่_PROJECT_URL") ||
+        !SUPABASE_ANON_KEY
+    ) {
         list.innerHTML = "<p>กรุณาตั้งค่า Supabase ก่อนแสดงสินค้า</p>";
         return;
     }
@@ -302,10 +305,13 @@ async function loadProducts() {
     }
 
     allProducts = data || [];
+
     displayProducts(allProducts);
 }
 
+// แสดงสินค้า
 function displayProducts(products) {
+
     const list = document.getElementById("productList");
 
     if (!products.length) {
@@ -315,38 +321,49 @@ function displayProducts(products) {
 
     list.innerHTML = products.map(product => `
         <div class="product-card">
+
             <img
                 src="${escapeHTML(product.image_url || 'https://placehold.co/400x300?text=Product')}"
                 alt="${escapeHTML(product.name)}"
             >
 
             <div class="product-info">
+
                 <h3>${escapeHTML(product.name)}</h3>
+
                 <div class="price">
                     ฿${Number(product.price).toLocaleString("th-TH")}
                 </div>
+
                 <a
                     href="product-detail.html?id=${encodeURIComponent(product.id)}"
                     class="detail-button"
-                >ดูรายละเอียดสินค้า</a>
+                >
+                    ดูรายละเอียดสินค้า
+                </a>
+
             </div>
         </div>
     `).join("");
 }
 
+// ค้นหาสินค้า
 function searchProducts() {
+
     const keyword = document
         .getElementById("search")
         .value.toLowerCase();
 
     const filtered = allProducts.filter(product =>
-        product.name.toLowerCase().includes(keyword)
+        String(product.name).toLowerCase().includes(keyword)
     );
 
     displayProducts(filtered);
 }
 
+// ป้องกัน HTML injection
 function escapeHTML(value) {
+
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -354,9 +371,12 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#39;"
     })[char]);
+
 }
 
+// เริ่มโหลดสินค้า
 loadProducts();
+
 </script>
 
 </body>
