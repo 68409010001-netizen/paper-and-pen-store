@@ -11,90 +11,100 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-
-body{
-font-family:'Kanit',sans-serif;
-background:linear-gradient(135deg,#d9ecff,#f3f8ff);
-min-height:100vh;
-display:flex;
-align-items:center;
-justify-content:center;
-padding:20px;
-color:#29466b;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-.container{
-background:white;
-width:100%;
-max-width:430px;
-padding:35px;
-border-radius:22px;
-box-shadow:0 5px 20px #c9def2;
+body {
+    font-family: 'Kanit', sans-serif;
+    background: linear-gradient(135deg,#d9ecff,#f3f8ff);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #29466b;
 }
 
-.logo{
-text-align:center;
-font-size:25px;
-font-weight:600;
-color:#397fc1;
+.container {
+    background: white;
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    border-radius: 22px;
+    box-shadow: 0 5px 20px #c9def2;
 }
 
-h2{
-text-align:center;
-margin:20px 0;
-color:#327dbb;
+.logo {
+    text-align: center;
+    font-size: 25px;
+    font-weight: 600;
+    color: #397fc1;
 }
 
-label{
-display:block;
-margin:12px 0 5px;
+h2 {
+    text-align: center;
+    margin: 20px 0;
+    color: #327dbb;
 }
 
-input{
-width:100%;
-padding:12px;
-border:1px solid #c9def2;
-border-radius:10px;
-font-family:inherit;
-font-size:15px;
+label {
+    display: block;
+    margin: 12px 0 5px;
 }
 
-button{
-width:100%;
-margin-top:22px;
-padding:13px;
-background:#428dca;
-color:white;
-border:none;
-border-radius:25px;
-font-family:inherit;
-font-size:16px;
-cursor:pointer;
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c9def2;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
 }
 
-button:disabled{
-opacity:.6;
+button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    background: #428dca;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
 }
 
-.message{
-text-align:center;
-margin-top:15px;
-font-size:14px;
-overflow-wrap:anywhere;
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
 }
 
-.error{color:#dc3545}
-.success{color:#218838}
-
-a{
-color:#327dbb;
-text-decoration:none;
+.message {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
-.home{
-text-align:center;
-margin-top:20px;
+.error {
+    color: #dc3545;
+}
+
+.success {
+    color: #218838;
+}
+
+a {
+    color: #327dbb;
+    text-decoration: none;
+}
+
+.home {
+    text-align: center;
+    margin-top: 20px;
 }
 </style>
 </head>
@@ -103,48 +113,58 @@ margin-top:20px;
 
 <div class="container">
 
-<div class="logo">📘 PAPER & PEN STORE</div>
+    <div class="logo">📘 PAPER & PEN STORE</div>
 
-<h2>เข้าสู่ระบบ</h2>
+    <h2>เข้าสู่ระบบ</h2>
 
-<form id="loginForm">
+    <form id="loginForm">
 
-<label>อีเมล</label>
-<input
-type="email"
-id="email"
-autocomplete="email"
-required
-placeholder="กรอกอีเมล">
+        <label>อีเมล</label>
 
-<label>รหัสผ่าน</label>
-<input
-type="password"
-id="password"
-autocomplete="current-password"
-required
-placeholder="กรอกรหัสผ่าน">
+        <input
+            type="email"
+            id="email"
+            autocomplete="email"
+            required
+            placeholder="กรอกอีเมล"
+        >
 
-<button type="submit" id="loginBtn">
-เข้าสู่ระบบ
-</button>
+        <label>รหัสผ่าน</label>
 
-</form>
+        <input
+            type="password"
+            id="password"
+            autocomplete="current-password"
+            required
+            placeholder="กรอกรหัสผ่าน"
+        >
 
-<div class="message" id="message"></div>
+        <button type="submit" id="loginBtn">
+            เข้าสู่ระบบ
+        </button>
 
-<div class="home">
-ยังไม่มีบัญชี?
-<a href="register.html">สมัครสมาชิก</a>
+    </form>
 
-<br><br>
+    <div class="message" id="message"></div>
 
-<a href="index.html">กลับหน้าหลัก</a>
-</div>
+    <div class="home">
+
+        ยังไม่มีบัญชี?
+        <a href="register.html">สมัครสมาชิก</a>
+
+        <br><br>
+
+        <a href="index.html">กลับหน้าหลัก</a>
+
+    </div>
 
 </div>
 
 <script>
+
+// =====================================
+// 1. ตั้งค่าการเชื่อมต่อ Supabase
+// =====================================
 
 const SUPABASE_URL =
 "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
@@ -152,111 +172,171 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "ใส่_PUBLISHABLE_KEY_ของคุณ";
 
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
 const form = document.getElementById("loginForm");
 const btn = document.getElementById("loginBtn");
 const message = document.getElementById("message");
 
-function showMessage(text,type){
-message.textContent = text;
-message.className = "message " + type;
-}
+let db = null;
 
-form.addEventListener("submit",async function(e){
+function showMessage(text, type) {
 
-e.preventDefault();
-
-btn.disabled = true;
-btn.textContent = "กำลังเข้าสู่ระบบ...";
-
-showMessage("","");
-
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-
-try{
-
-// 1. เข้าสู่ระบบ
-
-const {data,error} = await db.auth.signInWithPassword({
-email,
-password
-});
-
-if(error) throw error;
-
-if(!data.session || !data.user){
-throw new Error("ไม่พบข้อมูล Session");
-}
-
-// 2. ตรวจสอบ Session อีกครั้ง
-
-const {data:sessionData,error:sessionError} =
-await db.auth.getSession();
-
-if(sessionError) throw sessionError;
-
-if(!sessionData.session){
-throw new Error("ไม่สามารถบันทึก Session ได้");
-}
-
-// 3. ตรวจสอบสิทธิ์จาก profiles
-
-const {data:profile,error:profileError} = await db
-.from("profiles")
-.select("role")
-.eq("id",data.user.id)
-.maybeSingle();
-
-if(profileError){
-throw new Error(
-"ตรวจสอบสิทธิ์ไม่สำเร็จ: " + profileError.message
-);
-}
-
-// 4. แยกหน้า Admin และผู้ซื้อ
-
-if(profile && profile.role === "admin"){
-
-showMessage(
-"เข้าสู่ระบบสำเร็จ กำลังไปหน้า Admin...",
-"success"
-);
-
-setTimeout(()=>{
-window.location.replace("admin.html");
-},800);
-
-}else{
-
-showMessage(
-"เข้าสู่ระบบสำเร็จ กำลังไปหน้าร้านค้า...",
-"success"
-);
-
-setTimeout(()=>{
-window.location.replace("index.html");
-},800);
+    message.textContent = text;
+    message.className = "message " + type;
 
 }
 
-}catch(error){
+try {
 
-console.error("Login Error:",error);
+    if (!window.supabase) {
+        throw new Error("โหลด Supabase ไม่สำเร็จ");
+    }
 
-showMessage(
-"เข้าสู่ระบบไม่สำเร็จ: " + error.message,
-"error"
-);
+    db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
 
-btn.disabled = false;
-btn.textContent = "เข้าสู่ระบบ";
+} catch (error) {
+
+    showMessage(
+        "เชื่อมต่อระบบไม่สำเร็จ: " + error.message,
+        "error"
+    );
+
+    btn.disabled = true;
 
 }
+
+// =====================================
+// 2. ระบบเข้าสู่ระบบ
+// =====================================
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    if (!db) {
+
+        showMessage(
+            "ไม่สามารถเชื่อมต่อ Supabase ได้",
+            "error"
+        );
+
+        return;
+
+    }
+
+    btn.disabled = true;
+
+    btn.textContent = "กำลังเข้าสู่ระบบ...";
+
+    showMessage("", "");
+
+    const email =
+        document.getElementById("email").value.trim();
+
+    const password =
+        document.getElementById("password").value;
+
+    try {
+
+        // ตรวจสอบข้อมูลเข้าสู่ระบบ
+
+        const { data, error } =
+            await db.auth.signInWithPassword({
+
+                email: email,
+                password: password
+
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data.user) {
+
+            throw new Error(
+                "ไม่พบข้อมูลบัญชีผู้ใช้"
+            );
+
+        }
+
+        // =================================
+        // 3. ตรวจสอบสิทธิ์ผู้ใช้งาน
+        // =================================
+
+        const { data: profile, error: profileError } =
+            await db
+            .from("profiles")
+            .select("role")
+            .eq("id", data.user.id)
+            .maybeSingle();
+
+        if (profileError) {
+            throw new Error(
+                "ตรวจสอบสิทธิ์ไม่สำเร็จ: " +
+                profileError.message
+            );
+        }
+
+        // =================================
+        // 4. แยก Admin และ User
+        // =================================
+
+        if (profile && profile.role === "admin") {
+
+            showMessage(
+                "เข้าสู่ระบบสำเร็จ กำลังไปหน้า Admin...",
+                "success"
+            );
+
+            setTimeout(function() {
+
+                window.location.href = "admin.html";
+
+            }, 800);
+
+        } else {
+
+            showMessage(
+                "เข้าสู่ระบบสำเร็จ กำลังไปหน้าร้านค้า...",
+                "success"
+            );
+
+            setTimeout(function() {
+
+                window.location.href = "index.html";
+
+            }, 800);
+
+        }
+
+    } catch (error) {
+
+        console.error("Login Error:", error);
+
+        let errorText = error.message || "เกิดข้อผิดพลาด";
+
+        if (
+            errorText.toLowerCase().includes("invalid login credentials")
+        ) {
+
+            errorText =
+                "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+
+        }
+
+        showMessage(
+            "เข้าสู่ระบบไม่สำเร็จ: " + errorText,
+            "error"
+        );
+
+        btn.disabled = false;
+
+        btn.textContent = "เข้าสู่ระบบ";
+
+    }
 
 });
 
