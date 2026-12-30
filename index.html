@@ -3,26 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>PAPER & PEN STORE | ร้านเครื่องเขียน</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
-
 body {
     font-family: 'Kanit', sans-serif;
     background: #f3f8ff;
     color: #29466b;
 }
-
 header {
     background: white;
     padding: 16px 6%;
@@ -30,31 +24,27 @@ header {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
+    gap: 12px;
     box-shadow: 0 3px 12px #dce8f5;
 }
-
 .logo {
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 700;
     color: #397fc1;
 }
-
 nav {
     display: flex;
-    gap: 20px;
+    gap: 18px;
     flex-wrap: wrap;
 }
-
 nav a {
     text-decoration: none;
     color: #29466b;
     font-size: 15px;
 }
-
 nav a:hover {
     color: #398bd1;
 }
-
 .hero {
     margin: 30px auto;
     width: 90%;
@@ -63,18 +53,15 @@ nav a:hover {
     text-align: center;
     background: linear-gradient(135deg,#d9ecff,#eff7ff);
 }
-
 .hero h1 {
     font-size: 36px;
     color: #327dbb;
     margin-bottom: 12px;
 }
-
 .hero p {
     font-size: 17px;
     margin-bottom: 25px;
 }
-
 .button {
     display: inline-block;
     background: #428dca;
@@ -86,28 +73,23 @@ nav a:hover {
     cursor: pointer;
     font-family: inherit;
 }
-
 .button:hover {
     background: #286da9;
 }
-
 section {
     width: 90%;
     margin: 40px auto;
 }
-
 .section-title {
     font-size: 25px;
     margin-bottom: 22px;
     color: #327dbb;
 }
-
 .categories {
     display: grid;
     grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
     gap: 15px;
 }
-
 .category {
     background: white;
     padding: 23px 10px;
@@ -116,19 +98,16 @@ section {
     box-shadow: 0 3px 10px #dce8f5;
     font-size: 17px;
 }
-
 .category span {
     display: block;
     font-size: 35px;
     margin-bottom: 8px;
 }
-
 .products {
     display: grid;
     grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
     gap: 20px;
 }
-
 .product-card {
     background: white;
     border-radius: 17px;
@@ -136,30 +115,30 @@ section {
     box-shadow: 0 3px 12px #dce8f5;
     padding-bottom: 18px;
 }
-
 .product-card img {
     width: 100%;
     height: 190px;
     object-fit: cover;
     background: #edf5ff;
 }
-
 .product-info {
     padding: 15px;
 }
-
 .product-info h3 {
     font-size: 17px;
     margin-bottom: 8px;
 }
-
 .price {
     color: #3184c8;
     font-size: 20px;
     font-weight: 600;
+    margin-bottom: 8px;
+}
+.stock {
+    color: #62809a;
+    font-size: 13px;
     margin-bottom: 12px;
 }
-
 .detail-button {
     display: block;
     text-align: center;
@@ -169,11 +148,9 @@ section {
     padding: 9px;
     border-radius: 10px;
 }
-
 .detail-button:hover {
     background: #cde5ff;
 }
-
 .search-box {
     width: 100%;
     max-width: 450px;
@@ -185,7 +162,6 @@ section {
     outline: none;
     margin-bottom: 20px;
 }
-
 footer {
     background: #dceeff;
     text-align: center;
@@ -193,45 +169,43 @@ footer {
     margin-top: 60px;
     line-height: 2;
 }
-
+.status-message {
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    text-align: center;
+}
 @media(max-width:600px) {
     header {
         gap: 12px;
     }
-
     .hero h1 {
         font-size: 27px;
     }
-
     nav {
         gap: 12px;
     }
 }
 </style>
 </head>
-
 <body>
-
 <header>
     <div class="logo">📘 PAPER & PEN STORE</div>
-
     <nav>
         <a href="index.html">หน้าหลัก</a>
         <a href="products.html">สินค้าทั้งหมด</a>
+        <a href="cart.html">🛒 ตะกร้าสินค้า</a>
         <a href="register.html">สมัครสมาชิก</a>
         <a href="login.html">เข้าสู่ระบบ</a>
     </nav>
 </header>
-
 <div class="hero">
     <h1>ยินดีต้อนรับสู่ PAPER & PEN STORE 🖊️</h1>
     <p>ร้านเครื่องเขียนออนไลน์ อุปกรณ์การเรียนครบครัน</p>
     <a href="products.html" class="button">เลือกชมสินค้า</a>
 </div>
-
 <section>
     <h2 class="section-title">หมวดหมู่สินค้า</h2>
-
     <div class="categories">
         <div class="category"><span>🖊️</span>ปากกา</div>
         <div class="category"><span>✏️</span>ดินสอ</div>
@@ -241,143 +215,152 @@ footer {
         <div class="category"><span>✂️</span>อุปกรณ์สำนักงาน</div>
     </div>
 </section>
-
 <section>
     <h2 class="section-title">สินค้าแนะนำ ✨</h2>
-
     <input
         type="text"
         id="search"
         class="search-box"
         placeholder="ค้นหาชื่อสินค้า..."
-        oninput="searchProducts()"
     >
-
     <div id="productList" class="products">
-        <p>กำลังโหลดสินค้า...</p>
+        <p class="status-message">กำลังโหลดสินค้า...</p>
     </div>
 </section>
-
 <footer>
     <h3>PAPER & PEN STORE</h3>
     <p>ร้านเครื่องเขียนออนไลน์</p>
     <p>© 2026 PAPER & PEN STORE</p>
 </footer>
-
 <script>
-
-// ตั้งค่า Supabase
-const SUPABASE_URL = "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
-
-// เชื่อมต่อฐานข้อมูล
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-);
-
+// ======================================
+// 1. ตั้งค่า Supabase
+// ======================================
+const SUPABASE_URL =
+"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
+// ใส่ Publishable Key จริงจาก Supabase
+const SUPABASE_KEY =
+"sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
+// ======================================
+// 2. สร้าง Supabase Client
+// ======================================
+let db = null;
 let allProducts = [];
-
-// โหลดสินค้า
-async function loadProducts() {
-
-    const list = document.getElementById("productList");
-
+const list = document.getElementById("productList");
+try {
+    if (!window.supabase) {
+        throw new Error("โหลด Supabase Library ไม่สำเร็จ");
+    }
     if (
-        !SUPABASE_URL.startsWith("https://") ||
-        SUPABASE_URL.includes("ใส่_PROJECT_URL") ||
-        !SUPABASE_ANON_KEY
+        !SUPABASE_KEY ||
+        SUPABASE_KEY === "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS"
     ) {
-        list.innerHTML = "<p>กรุณาตั้งค่า Supabase ก่อนแสดงสินค้า</p>";
-        return;
+        throw new Error("กรุณาตั้งค่า Publishable Key");
     }
-
-    const { data, error } = await db
-        .from("products")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        list.innerHTML = "<p>ไม่สามารถโหลดสินค้าได้</p>";
-        console.error(error);
-        return;
-    }
-
-    allProducts = data || [];
-
-    displayProducts(allProducts);
-}
-
-// แสดงสินค้า
-function displayProducts(products) {
-
-    const list = document.getElementById("productList");
-
-    if (!products.length) {
-        list.innerHTML = "<p>ยังไม่มีสินค้าในร้าน</p>";
-        return;
-    }
-
-    list.innerHTML = products.map(product => `
-        <div class="product-card">
-
-            <img
-                src="${escapeHTML(product.image_url || 'https://placehold.co/400x300?text=Product')}"
-                alt="${escapeHTML(product.name)}"
-            >
-
-            <div class="product-info">
-
-                <h3>${escapeHTML(product.name)}</h3>
-
-                <div class="price">
-                    ฿${Number(product.price).toLocaleString("th-TH")}
-                </div>
-
-                <a
-                    href="product-detail.html?id=${encodeURIComponent(product.id)}"
-                    class="detail-button"
-                >
-                    ดูรายละเอียดสินค้า
-                </a>
-
-            </div>
-        </div>
-    `).join("");
-}
-
-// ค้นหาสินค้า
-function searchProducts() {
-
-    const keyword = document
-        .getElementById("search")
-        .value.toLowerCase();
-
-    const filtered = allProducts.filter(product =>
-        String(product.name).toLowerCase().includes(keyword)
+    db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
     );
-
-    displayProducts(filtered);
+} catch (error) {
+    console.error("Supabase Error:", error);
+    list.innerHTML =
+        '<p class="status-message">' +
+        escapeHTML(error.message) +
+        '</p>';
 }
-
-// ป้องกัน HTML injection
+// ======================================
+// 3. ป้องกัน HTML Injection
+// ======================================
 function escapeHTML(value) {
-
-    return String(value).replace(/[&<>"']/g, char => ({
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
     })[char]);
-
 }
-
-// เริ่มโหลดสินค้า
+// ======================================
+// 4. โหลดสินค้า
+// ======================================
+async function loadProducts() {
+    if (!db) return;
+    list.innerHTML =
+        '<p class="status-message">กำลังโหลดสินค้า...</p>';
+    try {
+        const { data, error } = await db
+            .from("products")
+            .select("*")
+            .eq("is_active", true)
+            .order("created_at", { ascending: false });
+        if (error) throw error;
+        allProducts = data || [];
+        displayProducts(allProducts);
+    } catch (error) {
+        console.error("Load Products Error:", error);
+        list.innerHTML =
+            '<p class="status-message">ไม่สามารถโหลดสินค้าได้: ' +
+            escapeHTML(error.message) +
+            '</p>';
+    }
+}
+// ======================================
+// 5. แสดงสินค้า
+// ======================================
+function displayProducts(products) {
+    if (!products.length) {
+        list.innerHTML =
+            '<p class="status-message">ยังไม่มีสินค้าในร้าน</p>';
+        return;
+    }
+    list.innerHTML = products.map(product => {
+        const image = product.image_url ||
+            "https://placehold.co/400x300?text=Product";
+        return `
+            <div class="product-card">
+                <img
+                    src="${escapeHTML(image)}"
+                    alt="${escapeHTML(product.name)}"
+                    onerror="this.src='https://placehold.co/400x300?text=No+Image'"
+                >
+                <div class="product-info">
+                    <h3>${escapeHTML(product.name)}</h3>
+                    <div class="price">
+                        ฿${Number(product.price).toLocaleString("th-TH")}
+                    </div>
+                    <div class="stock">
+                        คงเหลือ ${Number(product.stock) || 0} ชิ้น
+                    </div>
+                    <a
+                        href="product-detail.html?id=${encodeURIComponent(product.id)}"
+                        class="detail-button"
+                    >
+                        ดูรายละเอียดสินค้า
+                    </a>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+// ======================================
+// 6. ค้นหาสินค้า
+// ======================================
+document.getElementById("search").addEventListener(
+    "input",
+    function() {
+        const keyword = this.value.trim().toLowerCase();
+        const filtered = allProducts.filter(product =>
+            String(product.name || "")
+                .toLowerCase()
+                .includes(keyword)
+        );
+        displayProducts(filtered);
+    }
+);
+// ======================================
+// 7. เริ่มโหลดสินค้า
+// ======================================
 loadProducts();
-
 </script>
-
 </body>
 </html>
