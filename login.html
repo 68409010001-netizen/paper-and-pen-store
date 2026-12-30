@@ -1,861 +1,135 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>เข้าสู่ระบบ | PAPER & PEN STORE</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: 'Kanit', sans-serif;
-    background: linear-gradient(135deg,#d9ecff,#f3f8ff);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    color: #29466b;
-}
-
-.container {
-    background: white;
-    width: 100%;
-    max-width: 430px;
-    padding: 35px;
-    border-radius: 22px;
-    box-shadow: 0 5px 20px #c9def2;
-}
-
-.logo {
-    text-align: center;
-    font-size: 25px;
-    font-weight: 600;
-    color: #397fc1;
-}
-
-h2 {
-    text-align: center;
-    margin: 20px 0;
-    color: #327dbb;
-}
-
-label {
-    display: block;
-    margin: 12px 0 5px;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #c9def2;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 15px;
-}
-
-button {
-    width: 100%;
-    margin-top: 22px;
-    padding: 13px;
-    background: #428dca;
-    color: white;
-    border: none;
-    border-radius: 25px;
-    font-family: inherit;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.message {
-    text-align: center;
-    margin-top: 15px;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.error {
-    color: #dc3545;
-}
-
-.success {
-    color: #218838;
-}
-
-a {
-    color: #327dbb;
-    text-decoration: none;
-}
-
-.home {
-    text-align: center;
-    margin-top: 20px;
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="logo">📘 PAPER & PEN STORE</div>
-
-    <h2>เข้าสู่ระบบ</h2>
-
-    <form id="loginForm">
-
-        <label>อีเมล</label>
-
-        <input
-            type="email"
-            id="email"
-            autocomplete="email"
-            required
-            placeholder="กรอกอีเมล"
-        >
-
-        <label>รหัสผ่าน</label>
-
-        <input
-            type="password"
-            id="password"
-            autocomplete="current-password"
-            required
-            placeholder="กรอกรหัสผ่าน"
-        >
-
-        <button type="submit" id="loginBtn">
-            เข้าสู่ระบบ
-        </button>
-
-    </form>
-
-    <div class="message" id="message"></div>
-
-    <div class="home">
-
-        ยังไม่มีบัญชี?
-        <a href="register.html">สมัครสมาชิก</a>
-
-        <br><br>
-
-        <a href="index.html">กลับหน้าหลัก</a>
-
-    </div>
-
-</div>
-
 <script>
-
 // ======================================
 // 1. ตั้งค่า Supabase
 // ======================================
-
-const SUPABASE_URL =
-"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-
-const SUPABASE_KEY =
-"<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>เข้าสู่ระบบ | PAPER & PEN STORE</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: 'Kanit', sans-serif;
-    background: linear-gradient(135deg,#d9ecff,#f3f8ff);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    color: #29466b;
-}
-
-.container {
-    background: white;
-    width: 100%;
-    max-width: 430px;
-    padding: 35px;
-    border-radius: 22px;
-    box-shadow: 0 5px 20px #c9def2;
-}
-
-.logo {
-    text-align: center;
-    font-size: 25px;
-    font-weight: 600;
-    color: #397fc1;
-}
-
-h2 {
-    text-align: center;
-    margin: 20px 0;
-    color: #327dbb;
-}
-
-label {
-    display: block;
-    margin: 12px 0 5px;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #c9def2;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 15px;
-}
-
-button {
-    width: 100%;
-    margin-top: 22px;
-    padding: 13px;
-    background: #428dca;
-    color: white;
-    border: none;
-    border-radius: 25px;
-    font-family: inherit;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.message {
-    text-align: center;
-    margin-top: 15px;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.error {
-    color: #dc3545;
-}
-
-.success {
-    color: #218838;
-}
-
-a {
-    color: #327dbb;
-    text-decoration: none;
-}
-
-.home {
-    text-align: center;
-    margin-top: 20px;
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="logo">📘 PAPER & PEN STORE</div>
-
-    <h2>เข้าสู่ระบบ</h2>
-
-    <form id="loginForm">
-
-        <label>อีเมล</label>
-
-        <input
-            type="email"
-            id="email"
-            autocomplete="email"
-            required
-            placeholder="กรอกอีเมล"
-        >
-
-        <label>รหัสผ่าน</label>
-
-        <input
-            type="password"
-            id="password"
-            autocomplete="current-password"
-            required
-            placeholder="กรอกรหัสผ่าน"
-        >
-
-        <button type="submit" id="loginBtn">
-            เข้าสู่ระบบ
-        </button>
-
-    </form>
-
-    <div class="message" id="message"></div>
-
-    <div class="home">
-
-        ยังไม่มีบัญชี?
-        <a href="register.html">สมัครสมาชิก</a>
-
-        <br><br>
-
-        <a href="index.html">กลับหน้าหลัก</a>
-
-    </div>
-
-</div>
-
-<script>
-
-// ======================================
-// 1. ตั้งค่า Supabase
-// ======================================
-
-const SUPABASE_URL =
-"https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
-
-const form =
-document.getElementById("loginForm");
-
-const btn =
-document.getElementById("loginBtn");
-
-const message =
-document.getElementById("message");
-
+const SUPABASE_URL = "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
+// ใส่ Publishable Key จริงของโปรเจกต์ตรงนี้
+const SUPABASE_KEY = "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
+const form = document.getElementById("loginForm");
+const btn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
 let db = null;
-
 // ======================================
 // 2. แสดงข้อความ
 // ======================================
-
 function showMessage(text, type) {
-
     message.textContent = text;
-
-    message.className =
-        "message " + type;
-
+    message.className = "message " + type;
 }
-
 // ======================================
-// 3. สร้าง Supabase Client
+// 3. เชื่อมต่อ Supabase
 // ======================================
-
 try {
-
     if (!window.supabase) {
-
-        throw new Error(
-            "ไม่สามารถโหลด Supabase Library ได้"
-        );
-
+        throw new Error("ไม่สามารถโหลด Supabase Library ได้");
     }
-
     if (
         !SUPABASE_KEY ||
         SUPABASE_KEY === "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS"
     ) {
-
-        throw new Error(
-            "กรุณาตั้งค่า Publishable Key ก่อน"
-        );
-
+        throw new Error("กรุณาตั้งค่า Publishable Key ก่อน");
     }
-
     db = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_KEY
     );
-
 } catch (error) {
-
     console.error("Supabase Init Error:", error);
-
     showMessage(
-        "เชื่อมต่อระบบไม่สำเร็จ: " +
-        (error.message || String(error)),
+        "เชื่อมต่อระบบไม่สำเร็จ: " + error.message,
         "error"
     );
-
     btn.disabled = true;
-
 }
-
 // ======================================
 // 4. เข้าสู่ระบบ
 // ======================================
-
 form.addEventListener("submit", async function(e) {
-
     e.preventDefault();
-
     if (!db) {
-
         showMessage(
             "ระบบยังไม่พร้อม กรุณาตรวจสอบการเชื่อมต่อ",
             "error"
         );
-
         return;
-
     }
-
-    const email =
-        document.getElementById("email").value.trim();
-
-    const password =
-        document.getElementById("password").value;
-
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
     if (!email || !password) {
-
-        showMessage(
-            "กรุณากรอกอีเมลและรหัสผ่าน",
-            "error"
-        );
-
+        showMessage("กรุณากรอกอีเมลและรหัสผ่าน", "error");
         return;
-
     }
-
     btn.disabled = true;
-
-    btn.textContent =
-        "กำลังเข้าสู่ระบบ...";
-
+    btn.textContent = "กำลังเข้าสู่ระบบ...";
     showMessage("", "");
-
     try {
-
-        // เข้าสู่ระบบด้วย Supabase Auth
-
-        const loginResult =
+        // เข้าสู่ระบบ
+        const { data, error } =
             await db.auth.signInWithPassword({
-
                 email: email,
-
                 password: password
-
             });
-
-        if (loginResult.error) {
-
-            throw loginResult.error;
-
-        }
-
-        const user = loginResult.data?.user;
-
+        if (error) throw error;
+        const user = data.user;
         if (!user) {
-
-            throw new Error(
-                "ไม่พบข้อมูลผู้ใช้งาน"
-            );
-
+            throw new Error("ไม่พบข้อมูลผู้ใช้งาน");
         }
-
         // ตรวจสอบ Session
-
-        const sessionResult =
+        const { data: sessionData, error: sessionError } =
             await db.auth.getSession();
-
-        if (sessionResult.error) {
-
-            throw sessionResult.error;
-
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) {
+            throw new Error("ไม่พบ Session กรุณาเข้าสู่ระบบอีกครั้ง");
         }
-
-        if (!sessionResult.data?.session) {
-
-            throw new Error(
-                "ไม่พบ Session กรุณาลองเข้าสู่ระบบอีกครั้ง"
-            );
-
-        }
-
         // ตรวจสอบสิทธิ์จาก profiles
-
-        const profileResult =
+        const { data: profile, error: profileError } =
             await db
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .maybeSingle();
-
-        if (profileResult.error) {
-
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .maybeSingle();
+        if (profileError) {
             throw new Error(
-                "ตรวจสอบสิทธิ์ไม่สำเร็จ: " +
-                profileResult.error.message
+                "ตรวจสอบสิทธิ์ไม่สำเร็จ: " + profileError.message
             );
-
         }
-
-        const profile = profileResult.data;
-
         // แยกสิทธิ์ Admin และ User
-
         if (profile && profile.role === "admin") {
-
             showMessage(
                 "เข้าสู่ระบบสำเร็จ กำลังไปหน้า Admin...",
                 "success"
             );
-
-            setTimeout(function() {
-
+            setTimeout(() => {
                 window.location.replace("admin.html");
-
             }, 800);
-
         } else {
-
             showMessage(
                 "เข้าสู่ระบบสำเร็จ กำลังไปหน้าร้านค้า...",
                 "success"
             );
-
-            setTimeout(function() {
-
+            setTimeout(() => {
                 window.location.replace("index.html");
-
             }, 800);
-
         }
-
     } catch (error) {
-
-        console.error(
-            "LOGIN ERROR DETAILS:",
-            error
-        );
-
-        let errorName =
-            error?.name || "UnknownError";
-
+        console.error("LOGIN ERROR DETAILS:", error);
         let errorMessage =
-            error?.message ||
-            String(error);
-
+            error?.message || String(error);
         if (
             errorMessage.toLowerCase().includes(
                 "invalid login credentials"
             )
         ) {
-
-            errorMessage =
-                "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
-
+            errorMessage = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
         }
-
         showMessage(
-            "ประเภทข้อผิดพลาด: " +
-            errorName +
-            " | รายละเอียด: " +
-            errorMessage,
+            "เข้าสู่ระบบไม่สำเร็จ: " + errorMessage,
             "error"
         );
-
     } finally {
-
         btn.disabled = false;
-
-        btn.textContent =
-            "เข้าสู่ระบบ";
-
+        btn.textContent = "เข้าสู่ระบบ";
     }
-
 });
-
 </script>
-
-</body>
-</html>";
-
-const form =
-document.getElementById("loginForm");
-
-const btn =
-document.getElementById("loginBtn");
-
-const message =
-document.getElementById("message");
-
-let db = null;
-
-// ======================================
-// 2. แสดงข้อความ
-// ======================================
-
-function showMessage(text, type) {
-
-    message.textContent = text;
-
-    message.className =
-        "message " + type;
-
-}
-
-// ======================================
-// 3. สร้าง Supabase Client
-// ======================================
-
-try {
-
-    if (!window.supabase) {
-
-        throw new Error(
-            "ไม่สามารถโหลด Supabase Library ได้"
-        );
-
-    }
-
-    if (
-        !SUPABASE_KEY ||
-        SUPABASE_KEY === "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS"
-    ) {
-
-        throw new Error(
-            "กรุณาตั้งค่า Publishable Key ก่อน"
-        );
-
-    }
-
-    db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
-
-} catch (error) {
-
-    console.error("Supabase Init Error:", error);
-
-    showMessage(
-        "เชื่อมต่อระบบไม่สำเร็จ: " +
-        (error.message || String(error)),
-        "error"
-    );
-
-    btn.disabled = true;
-
-}
-
-// ======================================
-// 4. เข้าสู่ระบบ
-// ======================================
-
-form.addEventListener("submit", async function(e) {
-
-    e.preventDefault();
-
-    if (!db) {
-
-        showMessage(
-            "ระบบยังไม่พร้อม กรุณาตรวจสอบการเชื่อมต่อ",
-            "error"
-        );
-
-        return;
-
-    }
-
-    const email =
-        document.getElementById("email").value.trim();
-
-    const password =
-        document.getElementById("password").value;
-
-    if (!email || !password) {
-
-        showMessage(
-            "กรุณากรอกอีเมลและรหัสผ่าน",
-            "error"
-        );
-
-        return;
-
-    }
-
-    btn.disabled = true;
-
-    btn.textContent =
-        "กำลังเข้าสู่ระบบ...";
-
-    showMessage("", "");
-
-    try {
-
-        // เข้าสู่ระบบด้วย Supabase Auth
-
-        const loginResult =
-            await db.auth.signInWithPassword({
-
-                email: email,
-
-                password: password
-
-            });
-
-        if (loginResult.error) {
-
-            throw loginResult.error;
-
-        }
-
-        const user = loginResult.data?.user;
-
-        if (!user) {
-
-            throw new Error(
-                "ไม่พบข้อมูลผู้ใช้งาน"
-            );
-
-        }
-
-        // ตรวจสอบ Session
-
-        const sessionResult =
-            await db.auth.getSession();
-
-        if (sessionResult.error) {
-
-            throw sessionResult.error;
-
-        }
-
-        if (!sessionResult.data?.session) {
-
-            throw new Error(
-                "ไม่พบ Session กรุณาลองเข้าสู่ระบบอีกครั้ง"
-            );
-
-        }
-
-        // ตรวจสอบสิทธิ์จาก profiles
-
-        const profileResult =
-            await db
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .maybeSingle();
-
-        if (profileResult.error) {
-
-            throw new Error(
-                "ตรวจสอบสิทธิ์ไม่สำเร็จ: " +
-                profileResult.error.message
-            );
-
-        }
-
-        const profile = profileResult.data;
-
-        // แยกสิทธิ์ Admin และ User
-
-        if (profile && profile.role === "admin") {
-
-            showMessage(
-                "เข้าสู่ระบบสำเร็จ กำลังไปหน้า Admin...",
-                "success"
-            );
-
-            setTimeout(function() {
-
-                window.location.replace("admin.html");
-
-            }, 800);
-
-        } else {
-
-            showMessage(
-                "เข้าสู่ระบบสำเร็จ กำลังไปหน้าร้านค้า...",
-                "success"
-            );
-
-            setTimeout(function() {
-
-                window.location.replace("index.html");
-
-            }, 800);
-
-        }
-
-    } catch (error) {
-
-        console.error(
-            "LOGIN ERROR DETAILS:",
-            error
-        );
-
-        let errorName =
-            error?.name || "UnknownError";
-
-        let errorMessage =
-            error?.message ||
-            String(error);
-
-        if (
-            errorMessage.toLowerCase().includes(
-                "invalid login credentials"
-            )
-        ) {
-
-            errorMessage =
-                "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
-
-        }
-
-        showMessage(
-            "ประเภทข้อผิดพลาด: " +
-            errorName +
-            " | รายละเอียด: " +
-            errorMessage,
-            "error"
-        );
-
-    } finally {
-
-        btn.disabled = false;
-
-        btn.textContent =
-            "เข้าสู่ระบบ";
-
-    }
-
-});
-
-</script>
-
-</body>
-</html>
