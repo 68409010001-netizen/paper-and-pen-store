@@ -147,7 +147,6 @@ button:disabled {
 // ======================================
 const SUPABASE_URL =
 "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-// ใส่ Publishable Key ปัจจุบันจาก Supabase
 const SUPABASE_KEY =
 "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 // ======================================
@@ -157,6 +156,7 @@ const form = document.getElementById("loginForm");
 const btn = document.getElementById("loginBtn");
 const message = document.getElementById("message");
 let db = null;
+let redirecting = false;
 // ======================================
 // 3. แสดงข้อความ
 // ======================================
@@ -169,25 +169,20 @@ function showMessage(text, type) {
 // ======================================
 try {
     if (!window.supabase) {
-        throw new Error(
-            "ไม่สามารถโหลด Supabase Library ได้"
-        );
+        throw new Error("ไม่สามารถโหลด Supabase Library ได้");
     }
     if (
         !SUPABASE_URL.startsWith("https://") ||
-        !SUPABASE_KEY ||
-        SUPABASE_KEY.trim() === "" ||
+        !SUPABASE_KEY.trim() ||
         SUPABASE_KEY === "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS"
     ) {
-        throw new Error(
-            "กรุณาตรวจสอบ Supabase URL และ Publishable Key"
-        );
+        throw new Error("กรุณาตรวจสอบ Supabase URL และ Publishable Key");
     }
     db = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_KEY
     );
-    console.log("Supabase Client พร้อมใช้งาน");
+    console.log("Supabase พร้อมใช้งาน");
 } catch (error) {
     console.error("Supabase Init Error:", error);
     showMessage(
@@ -202,42 +197,29 @@ try {
 form.addEventListener("submit", async function(e) {
     e.preventDefault();
     if (!db) {
-        showMessage(
-            "ระบบยังไม่พร้อม กรุณาตรวจสอบการเชื่อมต่อ",
-            "error"
-        );
+        showMessage("ระบบยังไม่พร้อม กรุณาตรวจสอบการเชื่อมต่อ", "error");
         return;
     }
-    const email =
-        document.getElementById("email").value.trim();
-    const password =
-        document.getElementById("password").value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
     if (!email || !password) {
-        showMessage(
-            "กรุณากรอกอีเมลและรหัสผ่าน",
-            "error"
-        );
+        showMessage("กรุณากรอกอีเมลและรหัสผ่าน", "error");
         return;
     }
     btn.disabled = true;
     btn.textContent = "กำลังเข้าสู่ระบบ...";
     showMessage("", "");
-    let loginSuccess = false;
     try {
-        // เข้าสู่ระบบด้วย Supabase Auth
-        const {
-            data,
-            error
-        } = await db.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
+        // ตรวจสอบบัญชีผู้ใช้
+        const { data, error } =
+            await db.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
         if (error) throw error;
         const user = data.user;
         if (!user) {
-            throw new Error(
-                "ไม่พบข้อมูลผู้ใช้งาน"
-            );
+            throw new Error("ไม่พบข้อมูลผู้ใช้งาน");
         }
         // ตรวจสอบ Session
         const {
@@ -246,9 +228,7 @@ form.addEventListener("submit", async function(e) {
         } = await db.auth.getSession();
         if (sessionError) throw sessionError;
         if (!sessionData.session) {
-            throw new Error(
-                "ไม่พบ Session กรุณาลองเข้าสู่ระบบอีกครั้ง"
-            );
+            throw new Error("ไม่พบ Session กรุณาลองเข้าสู่ระบบอีกครั้ง");
         }
         // ตรวจสอบสิทธิ์จาก profiles
         const {
@@ -261,27 +241,23 @@ form.addEventListener("submit", async function(e) {
             .maybeSingle();
         if (profileError) {
             throw new Error(
-                "ตรวจสอบสิทธิ์ไม่สำเร็จ: " +
-                profileError.message
+                "ตรวจสอบสิทธิ์ไม่สำเร็จ: " + profileError.message
             );
         }
-        // ตรวจสอบว่ามีข้อมูลโปรไฟล์หรือไม่
         if (!profile) {
             await db.auth.signOut();
-            throw new Error(
-                "ไม่พบข้อมูลโปรไฟล์ กรุณาติดต่อผู้ดูแลระบบ"
-            );
+            throw new Error("ไม่พบข้อมูลโปรไฟล์ กรุณาติดต่อผู้ดูแลระบบ");
         }
         // แยกสิทธิ์ Admin และ User
         if (profile.role === "admin") {
-            loginSuccess = true;
+            redirecting = true;
             showMessage(
                 "เข้าสู่ระบบสำเร็จ กำลังไปหน้า Admin...",
                 "success"
             );
             window.location.replace("admin.html");
         } else if (profile.role === "user") {
-            loginSuccess = true;
+            redirecting = true;
             showMessage(
                 "เข้าสู่ระบบสำเร็จ กำลังไปหน้าร้านค้า...",
                 "success"
@@ -295,22 +271,20 @@ form.addEventListener("submit", async function(e) {
         }
     } catch (error) {
         console.error("LOGIN ERROR:", error);
-        let errorMessage =
-            error?.message || String(error);
+        let errorMessage = error?.message || String(error);
         if (
             errorMessage.toLowerCase().includes(
                 "invalid login credentials"
             )
         ) {
-            errorMessage =
-                "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+            errorMessage = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
         }
         showMessage(
             "เข้าสู่ระบบไม่สำเร็จ: " + errorMessage,
             "error"
         );
     } finally {
-        if (!loginSuccess) {
+        if (!redirecting) {
             btn.disabled = false;
             btn.textContent = "เข้าสู่ระบบ";
         }
