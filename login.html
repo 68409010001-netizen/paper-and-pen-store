@@ -106,40 +106,40 @@ button:disabled {
 </head>
 <body>
 <div class="login-container">
-<div class="logo">📘</div>
-<h1>PAPER & PEN STORE</h1>
-<p class="subtitle">เข้าสู่ระบบร้านค้า</p>
-<form id="loginForm">
-    <label for="email">อีเมล</label>
-    <input
-        type="email"
-        id="email"
-        placeholder="กรอกอีเมลของคุณ"
-        autocomplete="username"
-        required
-    >
-    <label for="password">รหัสผ่าน</label>
-    <input
-        type="password"
-        id="password"
-        placeholder="กรอกรหัสผ่าน"
-        autocomplete="current-password"
-        required
-    >
-    <button type="submit" id="loginBtn">
-        เข้าสู่ระบบ
-    </button>
-</form>
-<div id="message" class="message" aria-live="polite"></div>
-<div class="links">
-    <div>
-        ยังไม่มีบัญชี?
-        <a href="register.html">สมัครสมาชิก</a>
+    <div class="logo">📘</div>
+    <h1>PAPER & PEN STORE</h1>
+    <p class="subtitle">เข้าสู่ระบบร้านค้า</p>
+    <form id="loginForm">
+        <label for="email">อีเมล</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="กรอกอีเมลของคุณ"
+            autocomplete="username"
+            required
+        >
+        <label for="password">รหัสผ่าน</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="กรอกรหัสผ่าน"
+            autocomplete="current-password"
+            required
+        >
+        <button type="submit" id="loginBtn">
+            เข้าสู่ระบบ
+        </button>
+    </form>
+    <div id="message" class="message" aria-live="polite"></div>
+    <div class="links">
+        <div>
+            ยังไม่มีบัญชี?
+            <a href="register.html">สมัครสมาชิก</a>
+        </div>
+        <div>
+            <a href="index.html">กลับหน้าหลัก</a>
+        </div>
     </div>
-    <div>
-        <a href="index.html">กลับหน้าหลัก</a>
-    </div>
-</div>
 </div>
 <script>
 // ======================================
@@ -147,7 +147,6 @@ button:disabled {
 // ======================================
 const SUPABASE_URL =
 "https://plgmsbrbsvhvmxwfvqsx.supabase.co";
-// ใส่ Publishable Key ปัจจุบันของคุณตรงนี้
 const SUPABASE_KEY =
 "sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 // ======================================
@@ -171,7 +170,7 @@ function showMessage(text, type) {
 try {
     if (!window.supabase) {
         throw new Error(
-            "ไม่สามารถโหลด Supabase Library ได้"
+            "ไม่สามารถโหลด Supabase Library ได้ กรุณาตรวจสอบอินเทอร์เน็ต"
         );
     }
     if (
@@ -225,11 +224,13 @@ form.addEventListener("submit", async function(e) {
     showMessage("", "");
     try {
         // ตรวจสอบบัญชีผู้ใช้
-        const { data, error } =
-            await db.auth.signInWithPassword({
-                email: email,
-                password: password
-            });
+        const {
+            data,
+            error
+        } = await db.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
         if (error) throw error;
         const user = data.user;
         if (!user) {
