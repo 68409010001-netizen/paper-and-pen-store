@@ -255,7 +255,7 @@ const SUPABASE_URL =
 // ใส่ Publishable Key ปัจจุบันของโปรเจกต์
 // ห้ามใช้ Secret Key ในหน้าเว็บไซต์
 const SUPABASE_KEY =
-"ใส่_PUBLISHABLE_KEY_ของคุณ";
+"sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS";
 let db = null;
 let products = [];
 let orders = [];
@@ -272,7 +272,7 @@ throw new Error("ไม่สามารถโหลด Supabase Library ได
 if(
 !SUPABASE_KEY ||
 SUPABASE_KEY.trim()==="" ||
-SUPABASE_KEY==="ใส่_PUBLISHABLE_KEY_ของคุณ"
+SUPABASE_KEY==="sb_publishable_RzLyXc_AxHvFteZmYFjT_g_ZpNhaRYS"
 ){
 throw new Error("กรุณาใส่ Publishable Key ให้ถูกต้อง");
 }
